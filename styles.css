@@ -188,7 +188,7 @@ a {
 
 .tool-switcher {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   background: var(--surface-tint);
   border: 1px solid var(--border);

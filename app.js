@@ -48,6 +48,17 @@
       starterUrl: "https://whop.com/foldfleet/mb-build/",
       starterBtn: "Get MB Build — $2.99 →"
     },
+    winter: {
+      eyebrow: "Christmas Eve · Winter Break · New Year 2027",
+      title: "Make a Winter Express Ticket & Gift Tag",
+      lead: "Where will the first train of 2027 take you? Pick a destination and print a vintage ticket, a matching gift tag and a train to color on one sheet.",
+      downloadLabel: "Download Free Winter Express PDF",
+      previewBadge: "Winter Express · 2027",
+      benefits: ["No sign-up · 300 DPI", "Color or black & white", "Ask an adult to help cut out the pieces"],
+      starterHtml: "Need a ride to the station? Fold two <strong>3D minibuses</strong> for $2.99.",
+      starterUrl: "https://whop.com/foldfleet/mb-build/",
+      starterBtn: "Get MB Build — $2.99 →"
+    },
     train: {
       eyebrow: "$0 · 1:160 Scale Check + Custom Sign · No Sign-Up",
       title: "Custom Train Station Sign & 1:160 Scale Check Ruler (Free PDF)",
@@ -70,10 +81,9 @@
   let activeTool = "bus";
 
   const els = {
-    tabBus: document.getElementById("tab-bus"),
-    tabTrain: document.getElementById("tab-train"),
-    panelBus: document.getElementById("panel-bus"),
-    panelTrain: document.getElementById("panel-train"),
+    tabs: Array.from(document.querySelectorAll(".tool-tab")),
+    passenger: document.getElementById("passenger"),
+    destination: document.getElementById("destination"),
     heroEyebrow: document.getElementById("hero-eyebrow"),
     heroTitle: document.getElementById("hero-title"),
     heroLead: document.getElementById("hero-lead"),
@@ -129,7 +139,8 @@
     const paperKey = selectedRadio && PAPER_SPECS[selectedRadio.value] ? selectedRadio.value : "letter";
     return {
       tool: activeTool,
-      childName: sanitizeText(els.childName.value, "Liam", 24),
+      destination: sanitizeText(els.destination.value, "North Station", 32),
+      childName: sanitizeText(activeTool === "winter" ? els.passenger.value : els.childName.value, "Liam", 24),
       stopName: sanitizeText(els.stopName.value, "Sunny Park", 28),
       stationName: sanitizeText(els.stationName.value, "Denver", 24),
       stationSubtitle: sanitizeText(els.stationSubtitle.value, "TRACK 1 · EXPRESS STOP", 30),
@@ -995,8 +1006,133 @@
     ctx.restore();
   }
 
+  function renderWinterSheet(canvas, { childName, destination }) {
+    const c = canvas.getContext("2d");
+    const ink = "#16363a", red = "#98382b", white = "#fff";
+    c.save();
+    c.fillStyle = white;
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    // Keep the same proportions and center the artwork on either stock.
+    const scale = Math.min(canvas.width / 850, canvas.height / 1100);
+    c.translate((canvas.width - scale * 850) / 2, (canvas.height - scale * 1100) / 2);
+    c.scale(scale, scale);
+    c.lineJoin = c.lineCap = "round";
+    c.lineWidth = 2;
+    c.strokeStyle = ink;
+
+    function label(text, x, y, size, width, color = ink, serif = false) {
+      c.font = `bold ${size}px ${serif ? "Georgia, serif" : "Arial, sans-serif"}`;
+      c.fillStyle = color;
+      c.fillText(text, x, y, width);
+    }
+    function shape(path, fill = white) {
+      c.fillStyle = fill;
+      c.fill(path);
+      c.stroke(path);
+    }
+    function box(x, y, w, h, fill) {
+      const p = new Path2D();
+      p.rect(x, y, w, h);
+      shape(p, fill);
+    }
+    function disc(x, y, r, fill) {
+      const p = new Path2D();
+      p.arc(x, y, r, 0, Math.PI * 2);
+      shape(p, fill);
+    }
+    function pine(x, y, s) {
+      c.save();
+      c.translate(x, y);
+      c.scale(s, s);
+      box(-6, -20, 12, 20);
+      shape(new Path2D("M0 -100 L24 -65 H14 L32 -38 H19 L40 -12 H-40 L-19 -38 H-32 L-14 -65 H-24 Z"));
+      c.restore();
+    }
+    function engine(x, y, s, tint) {
+      c.save();
+      c.translate(x, y);
+      c.scale(s, s);
+      c.lineWidth = 3;
+      box(10, 44, 110, 112, tint);
+      box(0, 30, 130, 16);
+      box(29, 62, 30, 44);
+      box(72, 62, 30, 44);
+      shape(new Path2D("M249 94 L242 55 H286 L279 94 Z"));
+      box(236, 44, 56, 12, tint);
+      disc(171, 98, 23);
+      box(120, 90, 180, 70);
+      for (const dx of [137, 220, 279]) box(dx, 90, 10, 70, tint);
+      disc(310, 111, 12);
+      shape(new Path2D("M296 156 L338 197 H289 Z"));
+      box(0, 149, 315, 16, tint);
+      for (const dx of [57, 146, 218, 273]) {
+        const r = dx < 200 ? 36 : 23;
+        disc(dx, 205 - r, r);
+        disc(dx, 205 - r, r - 8);
+        disc(dx, 205 - r, 5);
+      }
+      box(57, 165, 89, 8);
+      disc(262, 23, 9);
+      disc(238, 5, 13);
+      disc(202, -7, 17);
+      c.restore();
+    }
+
+    label("FoldFleet  /  WINTER RAILWAY", 50, 61, 16, 295);
+    label("Print at 100%  •  Ask an adult to cut around each piece.", 356, 61, 15, 444);
+    box(50, 87, 750, 288);
+    box(60, 97, 730, 268, "#fffbef");
+    c.setLineDash([5, 6]);
+    c.stroke(new Path2D("M620 98 V364"));
+    c.setLineDash([]);
+    label("F O L D F L E E T    /    P A S S E N G E R    S E R V I C E", 84, 131, 14, 500, red);
+    label("Winter Express", 81, 196, 68, 516, ink, true);
+    c.stroke(new Path2D("M85 211 H594 M85 216 H594 M85 287 H594"));
+    label("PASSENGER", 85, 239, 13, 480, red);
+    label(childName, 85, 276, 33, 503, ink, true);
+    label("DESTINATION", 85, 309, 13, 480, red);
+    label(destination, 85, 345, 32, 503, ink, true);
+    c.textAlign = "center";
+    label("ADMIT ONE", 705, 133, 18, 138, red);
+    engine(637, 158, 0.4, "#b0d6cc");
+    label("2027", 705, 297, 48, 138, red, true);
+    label("No. 01–027", 705, 337, 18, 135);
+    c.textAlign = "left";
+
+    shape(new Path2D("M50 448 L89 409 H441 V595 H89 L50 556 Z"));
+    disc(82, 502, 10);
+    label("WINTER EXPRESS   /   GIFT", 116, 446, 17, 297, red);
+    label("TO", 116, 478, 13, 50);
+    label(childName, 116, 517, 32, 298, ink, true);
+    label("FROM", 116, 565, 14, 58);
+    c.stroke(new Path2D("M177 566 H414"));
+    label("All aboard!", 478, 452, 34, 304, red, true);
+    label("1   Sign the From line on the tag.", 478, 489, 17, 316);
+    label("2   Tie it to a gift with ribbon.", 478, 524, 17, 316);
+    label("3   Trade the ticket for a ride", 478, 559, 17, 316);
+    label("     on a train of kitchen chairs.", 478, 584, 17, 316);
+
+    c.strokeStyle = "#181818";
+    box(50, 629, 750, 414);
+    label("Color the Winter Express", 78, 683, 36, 512, "#181818", true);
+    label("FoldFleet  /  2027", 627, 680, 16, 147);
+    label("Draw a station for your train. Where will it stop?", 79, 717, 19, 685);
+    for (const [x, y] of [[122, 774], [251, 786], [404, 765], [609, 798], [738, 752]]) {
+      c.stroke(new Path2D(`M${x} ${y} m-10 0 h20 m-10 -10 v20 m-7 -17 l14 14 m0 -14 l-14 14`));
+    }
+    pine(136, 988, 1.55);
+    pine(223, 988, 0.95);
+    pine(704, 988, 1.66);
+    engine(275, 788, 1, white);
+    c.stroke(new Path2D("M76 993 H774 M76 1003 H774"));
+    for (let x = 87; x < 770; x += 35) box(x, 1003, 15, 8);
+    c.restore();
+  }
+
   function renderActiveSheet(canvas, config) {
-    if (config.tool === "train") {
+    if (config.tool === "winter") {
+      renderWinterSheet(canvas, config);
+    } else if (config.tool === "train") {
       renderTrainStationSheet(canvas, config);
     } else {
       renderBusActivitySheet(canvas, config);
@@ -1082,6 +1218,11 @@
     const shareUrl = new URL(window.location.href);
     shareUrl.search = "";
     shareUrl.searchParams.set("tool", config.tool);
+    if (config.tool === "winter") {
+      shareUrl.searchParams.set("paper", config.paper.id);
+      shareUrl.hash = new URLSearchParams({ name: config.childName, destination: config.destination });
+      return shareUrl.toString();
+    }
     if (config.tool === "train") {
       shareUrl.searchParams.set("station", config.stationName);
       if (config.stationSubtitle) {
@@ -1112,18 +1253,17 @@
   }
 
   function setActiveTool(toolKey) {
-    activeTool = toolKey === "train" ? "train" : "bus";
+    activeTool = Object.hasOwn(TOOL_META, toolKey) ? toolKey : "bus";
     const meta = TOOL_META[activeTool];
+    els.tabs.forEach((tab) => {
+      const selected = tab.dataset.tool === activeTool;
+      tab.classList.toggle("is-active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    });
+    els.canvas.setAttribute("aria-label", meta.previewBadge);
 
-    const isBus = activeTool === "bus";
-    els.tabBus.classList.toggle("is-active", isBus);
-    els.tabBus.setAttribute("aria-selected", String(isBus));
-    els.tabTrain.classList.toggle("is-active", !isBus);
-    els.tabTrain.setAttribute("aria-selected", String(!isBus));
-
-    els.panelBus.hidden = !isBus;
-    els.panelTrain.hidden = isBus;
-
+    els.status.textContent = "Generated locally in your browser — no email or login required.";
     els.heroEyebrow.innerHTML = `<span class="dot"></span> ${meta.eyebrow}`;
     els.heroTitle.textContent = meta.title;
     els.heroLead.innerHTML = meta.lead;
@@ -1151,14 +1291,17 @@
     renderActiveSheet(els.canvas, config);
   }
 
-  function renderModalOffers(config) {
-    if (config.tool === "train") {
-      els.modalTitle.textContent = `${config.stationName} Station Sign & 1:160 Ruler Is Ready!`;
-      els.modalSubtitle.innerHTML =
-        'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. Ready for a full train to stop at your new station?';
-      els.modalSwitchToolBtn.textContent = "Switch to Personalized Kids Bus Generator (Zero Scissors) →";
-      els.modalOffers.innerHTML = `
-        <a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/" target="_blank" rel="noopener noreferrer">
+  const OFFERS = {
+    bus: `<a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/mb-build/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$2.99</span>
+            <span class="offer-tag">Draw & Color</span>
+          </div>
+          <h3>MB Build — 2 Foldable 3D Paper Minibuses</h3>
+          <p>1 full-color + 1 paint-your-own foldable minibus shell, practice fold strip &amp; swappable badges. Instant PDF.</p>
+          <span class="offer-cta">Unlock MB Build — $2.99 →</span>
+        </a>`,
+    drawing: `<a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
             <span class="tier-pill tier-paid">$2.99</span>
             <span class="offer-tag">Most Popular Starter · Only $2.99</span>
@@ -1166,7 +1309,40 @@
           <h3>8-Step Perspective Drawing Kit</h3>
           <p>Draw a twin-unit locomotive step by step in crisp perspective + coloring sheets. Instant PDF.</p>
           <span class="offer-cta">Unlock Starter Kit — $2.99 →</span>
-        </a>
+        </a>`,
+    model: `<a class="modal-offer-card" href="https://whop.com/foldfleet/twin-locomotive-printable-paper-model/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$6.99</span>
+            <span class="offer-tag">22 cm Foldable Model</span>
+          </div>
+          <h3>22 cm Twin Locomotive Paper Model</h3>
+          <p>Cut-and-fold twin locomotive paper model with railway liveries &amp; illustrated assembly guide.</p>
+          <span class="offer-cta">Get 22 cm Model — $6.99 →</span>
+        </a>`,
+    world: `<a class="modal-offer-card" href="https://whop.com/foldfleet/station-layout-paper-train-dispatch-game/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$12.99</span>
+            <span class="offer-tag">Complete Station Scene</span>
+          </div>
+          <h3>Station World &amp; Dispatch Game</h3>
+          <p>Full tabletop station layout, passenger coaches &amp; railway dispatch mission cards.</p>
+          <span class="offer-cta">Get Station World — $12.99 →</span>
+        </a>`
+  };
+
+  function renderModalOffers(config) {
+    if (config.tool === "winter") {
+      els.modalTitle.textContent = "Winter Break Screen-Free Activity Bundle";
+      els.modalSubtitle.textContent = "Your ticket is ready! Fold a bus to the station, draw the engine or build the whole scene. Kits sold separately. Shared links include the name and destination.";
+      els.modalSwitchToolBtn.textContent = "Make a matching station sign →";
+      els.modalOffers.innerHTML = OFFERS.bus + OFFERS.drawing + OFFERS.model + OFFERS.world;
+    } else if (config.tool === "train") {
+      els.modalTitle.textContent = `${config.stationName} Station Sign & 1:160 Ruler Is Ready!`;
+      els.modalSubtitle.innerHTML =
+        'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. Ready for a full train to stop at your new station?';
+      els.modalSwitchToolBtn.textContent = "Switch to Personalized Kids Bus Generator (Zero Scissors) →";
+      els.modalOffers.innerHTML = `
+        ${OFFERS.drawing}
         <a class="modal-offer-card" href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
             <span class="tier-pill tier-free">Free · $0</span>
@@ -1176,24 +1352,8 @@
           <p>Grab the free printable train cab warm-up &amp; station challenge pack on Whop ($0).</p>
           <span class="offer-cta">Claim Free Pack ($0) →</span>
         </a>
-        <a class="modal-offer-card" href="https://whop.com/foldfleet/twin-locomotive-printable-paper-model/" target="_blank" rel="noopener noreferrer">
-          <div class="offer-top">
-            <span class="tier-pill tier-paid">$6.99</span>
-            <span class="offer-tag">22 cm Foldable Model</span>
-          </div>
-          <h3>22 cm Twin Locomotive Paper Model</h3>
-          <p>Cut-and-fold twin locomotive paper model with railway liveries &amp; illustrated assembly guide.</p>
-          <span class="offer-cta">Get 22 cm Model — $6.99 →</span>
-        </a>
-        <a class="modal-offer-card" href="https://whop.com/foldfleet/station-layout-paper-train-dispatch-game/" target="_blank" rel="noopener noreferrer">
-          <div class="offer-top">
-            <span class="tier-pill tier-paid">$12.99</span>
-            <span class="offer-tag">Complete Station Scene</span>
-          </div>
-          <h3>Station World &amp; Dispatch Game</h3>
-          <p>Full tabletop station layout, passenger coaches &amp; railway dispatch mission cards.</p>
-          <span class="offer-cta">Get Station World — $12.99 →</span>
-        </a>
+        ${OFFERS.model}
+        ${OFFERS.world}
       `;
     } else {
       els.modalTitle.textContent = `${config.childName}'s Activity Page Is Ready to Print!`;
@@ -1201,15 +1361,7 @@
         'While the printer warms up, turn today\'s coloring page into a real <strong>3D foldable paper minibus</strong> for just $2.99.';
       els.modalSwitchToolBtn.textContent = "Try the Custom Train Station Sign & 1:160 Ruler →";
       els.modalOffers.innerHTML = `
-        <a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/mb-build/" target="_blank" rel="noopener noreferrer">
-          <div class="offer-top">
-            <span class="tier-pill tier-paid">$2.99</span>
-            <span class="offer-tag">Most Popular Starter · Only $2.99</span>
-          </div>
-          <h3>MB Build — 2 Foldable 3D Paper Minibuses</h3>
-          <p>1 full-color + 1 paint-your-own foldable minibus shell, practice fold strip &amp; swappable badges. Instant PDF.</p>
-          <span class="offer-cta">Unlock MB Build — $2.99 →</span>
-        </a>
+        ${OFFERS.bus}
         <a class="modal-offer-card" href="https://whop.com/foldfleet/mb-family-pack/" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
             <span class="tier-pill tier-paid">$6.99</span>
@@ -1252,7 +1404,7 @@
         const filename =
           config.tool === "train"
             ? `FoldFleet-Station-Sign-160-Ruler-${sanitizeFilenamePart(config.stationName)}-${config.paper.id}.pdf`
-            : `FoldFleet-One-Sunny-Stop-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
+            : `FoldFleet-${config.tool === "winter" ? "Winter-Express-2027" : "One-Sunny-Stop"}-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
 
         const url = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
@@ -1288,7 +1440,7 @@
     img.alt =
       config.tool === "train"
         ? `${config.stationName} custom train station sign and 1:160 scale ruler`
-        : `${config.childName}'s One Sunny Stop printable activity sheet`;
+        : `${config.childName}'s ${config.tool === "winter" ? "Winter Express ticket" : "One Sunny Stop printable activity sheet"}`;
     els.printMount.innerHTML = "";
     els.printMount.appendChild(img);
 
@@ -1306,7 +1458,11 @@
     const qSub = params.get("sub");
     const qPaper = params.get("paper");
 
-    if (qName) els.childName.value = qName.slice(0, 24);
+    if (qTool === "winter") {
+      const details = new URLSearchParams(window.location.hash.slice(1));
+      els.passenger.value = sanitizeText(details.get("name") || qName, "Liam", 24);
+      els.destination.value = sanitizeText(details.get("destination") || params.get("destination"), "North Station", 32);
+    } else if (qName) els.childName.value = qName.slice(0, 24);
     if (qStop) els.stopName.value = qStop.slice(0, 28);
     if (qStation) els.stationName.value = qStation.slice(0, 24);
     if (qSub) els.stationSubtitle.value = qSub.slice(0, 30);
@@ -1316,7 +1472,9 @@
       });
     }
 
-    if (qTool === "train" || (qStation && qTool !== "bus")) {
+    if (qTool === "winter") {
+      setActiveTool("winter");
+    } else if (qTool === "train" || (qStation && qTool !== "bus")) {
       setActiveTool("train");
     } else {
       setActiveTool("bus");
@@ -1324,8 +1482,9 @@
   }
 
   // Tab & tool switcher listeners
-  els.tabBus.addEventListener("click", () => setActiveTool("bus"));
-  els.tabTrain.addEventListener("click", () => setActiveTool("train"));
+  els.tabs.forEach((tab) => tab.addEventListener("click", () => setActiveTool(tab.dataset.tool)));
+  els.passenger.addEventListener("input", updatePreview);
+  els.destination.addEventListener("input", updatePreview);
   els.switchToolLinks.forEach((el) => {
     el.addEventListener("click", () => {
       setActiveTool(el.dataset.switchTool || "bus");
@@ -1364,7 +1523,7 @@
     copyToClipboard(
       urlStr,
       els.status,
-      "✓ Custom link copied! Share it with a friend, parent group, or railfan club."
+      activeTool === "winter" ? "✓ Link copied with name and destination." : "✓ Custom link copied! Share it with a friend, parent group, or railfan club."
     );
   });
 
@@ -1374,7 +1533,7 @@
     copyToClipboard(
       urlStr,
       els.modalShareFeedback,
-      "✓ Link copied! Paste it in your parent group, homeschool chat, or train forum."
+      activeTool === "winter" ? "✓ Link copied with name and destination." : "✓ Link copied! Paste it in your parent group, homeschool chat, or train forum."
     );
   });
 
