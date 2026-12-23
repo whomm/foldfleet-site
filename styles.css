@@ -188,7 +188,7 @@ a {
 
 .tool-switcher {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   background: var(--surface-tint);
   border: 1px solid var(--border);
@@ -1162,8 +1162,7 @@ h1 {
   .hero-grid,
   .card-grid-3,
   .dual-banner-grid,
-  .seo-grid,
-  .tool-switcher {
+  .seo-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1212,4 +1211,23 @@ h1 {
     height: auto;
     page-break-inside: avoid;
   }
+}
+
+.holiday {
+  background: #ffda63;
+  color: #152638;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+.holiday a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.kit-trust { font-size: 0.9rem; margin: 12px 0; }
+@media (max-width: 1080px) {
+  .tool-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .tool-tab { flex-direction: column; padding: 10px 6px; gap: 4px; text-align: center; }
+  .tab-copy strong { font-size: 0.88rem; }
+  .tab-copy small { font-size: 0.75rem; }
 }

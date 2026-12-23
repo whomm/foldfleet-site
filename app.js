@@ -48,6 +48,17 @@
       starterUrl: "https://whop.com/foldfleet/mb-build/",
       starterBtn: "Get MB Build — $2.99 →"
     },
+    schoolbus: {
+      eyebrow: "Free · No sign-up · 300 DPI PDF",
+      title: "Make your own yellow school bus",
+      lead: "Add a name and a school or stop. Color the bus, draw friends in the windows and connect the dots to school.",
+      downloadLabel: "Download Free School Bus PDF",
+      previewBadge: "US Yellow School Bus · Color & Connect",
+      benefits: ["One page · US Letter or A4", "Black & white friendly", "No scissors or glue"],
+      starterHtml: "Next, fold two <strong>3D paper minibuses</strong> for $2.99.",
+      starterUrl: "https://whop.com/foldfleet/mb-build/",
+      starterBtn: "Get MB Build — $2.99 →"
+    },
     winter: {
       eyebrow: "Christmas Eve · Winter Break · New Year 2027",
       title: "Make a Winter Express Ticket & Gift Tag",
@@ -82,6 +93,8 @@
 
   const els = {
     tabs: Array.from(document.querySelectorAll(".tool-tab")),
+    rider: document.getElementById("rider"),
+    school: document.getElementById("school"),
     passenger: document.getElementById("passenger"),
     destination: document.getElementById("destination"),
     heroEyebrow: document.getElementById("hero-eyebrow"),
@@ -137,11 +150,13 @@
   function getConfig() {
     const selectedRadio = els.paperRadios.find((r) => r.checked);
     const paperKey = selectedRadio && PAPER_SPECS[selectedRadio.value] ? selectedRadio.value : "letter";
+    const schoolBus = activeTool === "schoolbus";
+    const nameInput = activeTool === "winter" ? els.passenger : schoolBus ? els.rider : els.childName;
     return {
       tool: activeTool,
       destination: sanitizeText(els.destination.value, "North Station", 32),
-      childName: sanitizeText(activeTool === "winter" ? els.passenger.value : els.childName.value, "Liam", 24),
-      stopName: sanitizeText(els.stopName.value, "Sunny Park", 28),
+      childName: sanitizeText(nameInput.value, schoolBus ? "Noah" : "Liam", 24),
+      stopName: schoolBus ? sanitizeText(els.school.value, "Maple School", 28) : sanitizeText(els.stopName.value, "Sunny Park", 28),
       stationName: sanitizeText(els.stationName.value, "Denver", 24),
       stationSubtitle: sanitizeText(els.stationSubtitle.value, "TRACK 1 · EXPRESS STOP", 30),
       paper: PAPER_SPECS[paperKey]
@@ -1129,7 +1144,96 @@
     c.restore();
   }
 
+  function renderSchoolBus(canvas, { childName, stopName }) {
+    const ctx = canvas.getContext("2d");
+    const ink = "#192635", yellow = "#ffcd29", red = "#bb2331";
+    ctx.save();
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const scale = canvas.width / 850;
+    ctx.scale(scale, scale);
+    ctx.translate(0, (canvas.height / scale - 1100) / 2);
+    ctx.strokeStyle = ink;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+
+    function label(text, x, y, size, width, color = ink) {
+      ctx.fillStyle = color;
+      ctx.font = "bold " + size + "px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(text, x, y, width);
+    }
+    function paint(fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.stroke();
+    }
+    function box(x, y, w, h, radius, fill = "white") {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+      paint(fill);
+    }
+    function disc(x, y, r, fill = "white") {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * Math.PI);
+      paint(fill);
+    }
+
+    label("F O L D F L E E T    /    S C H O O L   R O U T E", 425, 77, 17, 700);
+    label(childName + "’s school bus", 425, 142, 54, 730);
+    label("Next stop: " + stopName, 425, 186, 28, 720);
+    label("1   Color the bus yellow. Draw your friends in the windows.", 425, 251, 23, 735);
+
+    // Keep the body unfilled for crayons, with a yellow roof and trim as a guide.
+    box(86, 292, 553, 246, 24);
+    box(86, 292, 553, 41, 18, yellow);
+    for (const x of [122, 602]) disc(x, 312, 10, red);
+    label("SCHOOL BUS", 363, 322, 25, 250);
+    for (let x = 103; x < 600; x += 88) box(x, 347, 78, 75, 8);
+    box(639, 422, 120, 116, 19);
+    box(639, 422, 120, 22, 10, yellow);
+    for (const y of [435, 494]) box(86, y, 553, 7, 2, ink);
+    label("SCHOOL BUS", 390, 479, 32, 295);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const angle = (i + 0.5) * Math.PI / 4;
+      ctx.lineTo(153 + 49 * Math.cos(angle), 468 + 49 * Math.sin(angle));
+    }
+    ctx.closePath();
+    paint(red);
+    label("STOP", 153, 476, 23, 76, "white");
+    disc(739, 476, 12, yellow);
+    box(73, 525, 701, 18, 7, yellow);
+    for (const x of [245, 600]) {
+      disc(x, 540, 53);
+      disc(x, 540, 34);
+      disc(x, 540, 12, yellow);
+    }
+
+    label("2   Connect dots 1 to 12 to drive the bus to school.", 425, 674, 23, 730);
+    const route = [[98,789],[175,750],[260,750],[324,811],[289,888],[369,931],
+      [452,894],[450,802],[529,752],[606,795],[612,888],[704,912]];
+    route.forEach(([x,y], index) => {
+      disc(x, y, 6, ink);
+      label(String(index + 1), x, y - 17, 24, 46);
+    });
+    label("START", 98, 825, 19, 90);
+    box(672, 773, 98, 71, 3);
+    ctx.beginPath();
+    ctx.moveTo(660, 774);
+    ctx.lineTo(721, 730);
+    ctx.lineTo(782, 774);
+    ctx.closePath();
+    paint(yellow);
+    label("SCHOOL", 721, 798, 17, 85);
+    box(708, 808, 26, 36, 2);
+    label("FINISH", 704, 948, 19, 90);
+    label("FoldFleet   •   Free printable   /   whomm.github.io/foldfleet-site/", 425, 1034, 17, 730);
+    ctx.restore();
+  }
+
   function renderActiveSheet(canvas, config) {
+    if (config.tool === "schoolbus") return renderSchoolBus(canvas, config);
     if (config.tool === "winter") {
       renderWinterSheet(canvas, config);
     } else if (config.tool === "train") {
@@ -1217,6 +1321,11 @@
   function buildShareUrl(config) {
     const shareUrl = new URL(window.location.href);
     shareUrl.search = "";
+    if (config.tool === "schoolbus") {
+      shareUrl.search = new URLSearchParams({ tool: config.tool, paper: config.paper.id });
+      shareUrl.hash = new URLSearchParams({ name: config.childName, stop: config.stopName });
+      return shareUrl.toString();
+    }
     shareUrl.searchParams.set("tool", config.tool);
     if (config.tool === "winter") {
       shareUrl.searchParams.set("paper", config.paper.id);
@@ -1377,6 +1486,10 @@
 
   function openUpgradeModal(config) {
     renderModalOffers(config);
+    const checkout = document.getElementById("kit-checkout");
+    const train = config.tool === "train" || config.tool === "winter";
+    checkout.href = document.getElementById(train ? "holiday-train" : "holiday-bus").href;
+    checkout.textContent = "Whop checkout · " + (train ? "Train Drawing Kit" : "3D Minibus Kit") + " · $2.99 →";
     els.modalShareFeedback.textContent = "";
     els.modal.hidden = false;
     els.modal.setAttribute("aria-hidden", "false");
@@ -1404,7 +1517,7 @@
         const filename =
           config.tool === "train"
             ? `FoldFleet-Station-Sign-160-Ruler-${sanitizeFilenamePart(config.stationName)}-${config.paper.id}.pdf`
-            : `FoldFleet-${config.tool === "winter" ? "Winter-Express-2027" : "One-Sunny-Stop"}-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
+            : `FoldFleet-${config.tool === "winter" ? "Winter-Express-2027" : config.tool === "schoolbus" ? "US-School-Bus" : "One-Sunny-Stop"}-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
 
         const url = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
@@ -1440,7 +1553,7 @@
     img.alt =
       config.tool === "train"
         ? `${config.stationName} custom train station sign and 1:160 scale ruler`
-        : `${config.childName}'s ${config.tool === "winter" ? "Winter Express ticket" : "One Sunny Stop printable activity sheet"}`;
+        : `${config.childName}'s ${config.tool === "winter" ? "Winter Express ticket" : config.tool === "schoolbus" ? "School Bus activity" : "One Sunny Stop printable activity sheet"}`;
     els.printMount.innerHTML = "";
     els.printMount.appendChild(img);
 
@@ -1458,12 +1571,16 @@
     const qSub = params.get("sub");
     const qPaper = params.get("paper");
 
-    if (qTool === "winter") {
+    if (qTool === "schoolbus") {
+      const details = new URLSearchParams(window.location.hash.slice(1));
+      els.rider.value = sanitizeText(details.get("name") || qName, "Noah", 24);
+      els.school.value = sanitizeText(details.get("stop") || qStop, "Maple School", 28);
+    } else if (qTool === "winter") {
       const details = new URLSearchParams(window.location.hash.slice(1));
       els.passenger.value = sanitizeText(details.get("name") || qName, "Liam", 24);
       els.destination.value = sanitizeText(details.get("destination") || params.get("destination"), "North Station", 32);
     } else if (qName) els.childName.value = qName.slice(0, 24);
-    if (qStop) els.stopName.value = qStop.slice(0, 28);
+    if (qStop && qTool !== "schoolbus") els.stopName.value = qStop.slice(0, 28);
     if (qStation) els.stationName.value = qStation.slice(0, 24);
     if (qSub) els.stationSubtitle.value = qSub.slice(0, 30);
     if (qPaper && PAPER_SPECS[qPaper]) {
@@ -1472,8 +1589,8 @@
       });
     }
 
-    if (qTool === "winter") {
-      setActiveTool("winter");
+    if (qTool === "winter" || qTool === "schoolbus") {
+      setActiveTool(qTool);
     } else if (qTool === "train" || (qStation && qTool !== "bus")) {
       setActiveTool("train");
     } else {
@@ -1483,6 +1600,8 @@
 
   // Tab & tool switcher listeners
   els.tabs.forEach((tab) => tab.addEventListener("click", () => setActiveTool(tab.dataset.tool)));
+  els.rider.addEventListener("input", updatePreview);
+  els.school.addEventListener("input", updatePreview);
   els.passenger.addEventListener("input", updatePreview);
   els.destination.addEventListener("input", updatePreview);
   els.switchToolLinks.forEach((el) => {
@@ -1523,7 +1642,7 @@
     copyToClipboard(
       urlStr,
       els.status,
-      activeTool === "winter" ? "✓ Link copied with name and destination." : "✓ Custom link copied! Share it with a friend, parent group, or railfan club."
+      activeTool === "schoolbus" ? "✓ Link includes the name and stop. Share privately." : activeTool === "winter" ? "✓ Link copied with name and destination." : "✓ Custom link copied! Share it with a friend, parent group, or railfan club."
     );
   });
 
@@ -1533,7 +1652,7 @@
     copyToClipboard(
       urlStr,
       els.modalShareFeedback,
-      activeTool === "winter" ? "✓ Link copied with name and destination." : "✓ Link copied! Paste it in your parent group, homeschool chat, or train forum."
+      activeTool === "schoolbus" ? "✓ Link includes the name and stop. Share privately." : activeTool === "winter" ? "✓ Link copied with name and destination." : "✓ Link copied! Paste it in your parent group, homeschool chat, or train forum."
     );
   });
 
@@ -1570,4 +1689,12 @@
   };
 
   applyQueryParams();
+
+  // Only the tool belongs in the canonical URL, never personal details.
+  const canonical = document.createElement("link");
+  canonical.rel = "canonical";
+  canonical.href = "https://whomm.github.io/foldfleet-site/" +
+    (activeTool === "bus" ? "" : "?tool=" + activeTool);
+  document.head.appendChild(canonical);
+  if (activeTool !== "bus") document.title = TOOL_META[activeTool].title + " | FoldFleet";
 })();

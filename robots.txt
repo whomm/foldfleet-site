@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://whomm.github.io/foldfleet-site/sitemap.xml
