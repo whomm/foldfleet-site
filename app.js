@@ -6,6 +6,8 @@
       id: "letter",
       label: "US Letter",
       meta: "US Letter · 300 DPI PDF",
+      mmW: 215.9,
+      mmH: 279.4,
       ptW: 612,
       ptH: 792,
       previewW: 850,
@@ -17,6 +19,8 @@
       id: "a4",
       label: "A4",
       meta: "A4 · 300 DPI PDF",
+      mmW: 210.0,
+      mmH: 297.0,
       ptW: 595.28,
       ptH: 841.89,
       previewW: 840,
@@ -26,11 +30,65 @@
     }
   };
 
+  const TOOL_META = {
+    bus: {
+      eyebrow: "$0 · Instant 300 DPI PDF · Zero Sign-Up",
+      title: "Make a Free Personalized Minibus Activity Page in 30 Seconds",
+      lead:
+        'Type your child\'s name and favorite stop to create a custom <strong>One Sunny Stop</strong> activity sheet — coloring, circle-hunting, and finger-road play. Free homeschool printable with <strong>no sign-up, zero scissors, and zero glue</strong>.',
+      downloadLabel: "Download Free Personalized Bus PDF ($0 · No Sign-Up)",
+      previewBadge: "Live Printable Preview · Kids Bus",
+      benefits: [
+        "Black & white ink-friendly line art",
+        "Zero scissors · Zero glue · Zero prep",
+        "Free homeschool printable (US Letter / A4)"
+      ],
+      starterHtml:
+        'Ready to fold a real 3D paper minibus? Grab <strong>MB Build (2 Foldable 3D Models)</strong> for just $2.99.',
+      starterUrl: "https://whop.com/foldfleet/mb-build/",
+      starterBtn: "Get MB Build — $2.99 →"
+    },
+    train: {
+      eyebrow: "$0 · 1:160 Scale Check + Custom Sign · No Sign-Up",
+      title: "Custom Train Station Sign & 1:160 Scale Check Ruler (Free PDF)",
+      lead:
+        'Type any city or station name (like <strong>Denver</strong>, <strong>Tokyo</strong>, or <strong>Qingchuan</strong>) to generate a 300 DPI printable sheet with an <strong>accurate 30 mm calibration ruler</strong>, a <strong>5 mm precision stop challenge gauge</strong>, and a <strong>fold-and-stand station sign</strong>.',
+      downloadLabel: "Download Free Station Sign & 1:160 Ruler PDF ($0 · No Sign-Up)",
+      previewBadge: "Live Printable Preview · Train Sign & 1:160 Ruler",
+      benefits: [
+        "Exact 30 mm print calibration + 1:160 N-scale bar",
+        "5 mm precision stop challenge gauge",
+        "Double-sided fold-and-stand custom station sign"
+      ],
+      starterHtml:
+        'Pair your custom station sign with our <strong>8-Step Twin Locomotive Perspective Drawing Kit</strong> — only $2.99.',
+      starterUrl: "https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/",
+      starterBtn: "Get Drawing Kit — $2.99 →"
+    }
+  };
+
+  let activeTool = "bus";
+
   const els = {
+    tabBus: document.getElementById("tab-bus"),
+    tabTrain: document.getElementById("tab-train"),
+    panelBus: document.getElementById("panel-bus"),
+    panelTrain: document.getElementById("panel-train"),
+    heroEyebrow: document.getElementById("hero-eyebrow"),
+    heroTitle: document.getElementById("hero-title"),
+    heroLead: document.getElementById("hero-lead"),
+    heroBenefits: document.getElementById("hero-benefits"),
+    starterStripText: document.getElementById("starter-strip-text"),
+    starterStripCta: document.getElementById("starter-strip-cta"),
+    previewModeBadge: document.getElementById("preview-mode-badge"),
     childName: document.getElementById("child-name"),
     stopName: document.getElementById("stop-name"),
+    stationName: document.getElementById("station-name"),
+    stationSubtitle: document.getElementById("station-subtitle"),
     paperRadios: Array.from(document.querySelectorAll('input[name="paperSize"]')),
-    presetChips: Array.from(document.querySelectorAll(".preset-chip")),
+    busPresets: Array.from(document.querySelectorAll(".bus-preset")),
+    trainPresets: Array.from(document.querySelectorAll(".train-preset")),
+    switchToolLinks: Array.from(document.querySelectorAll("[data-switch-tool]")),
     canvas: document.getElementById("sheet-preview-canvas"),
     paperLabel: document.getElementById("preview-paper-label"),
     status: document.getElementById("generator-status"),
@@ -38,10 +96,16 @@
     printBtn: document.getElementById("print-sheet-btn"),
     copyLinkBtn: document.getElementById("copy-link-btn"),
     modal: document.getElementById("upgrade-modal"),
-    modalChildName: document.getElementById("modal-child-name"),
+    modalTitle: document.getElementById("modal-title"),
+    modalSubtitle: document.getElementById("modal-subtitle"),
+    modalOffers: document.getElementById("modal-offers-container"),
+    modalCopyLinkBtn: document.getElementById("modal-copy-link-btn"),
+    modalShareFeedback: document.getElementById("modal-share-feedback"),
+    modalPhotoLink: document.getElementById("modal-photo-link"),
+    modalAffiliateLink: document.getElementById("modal-affiliate-link"),
+    modalSwitchToolBtn: document.getElementById("modal-switch-tool-btn"),
     closeModalBtn: document.getElementById("close-modal-btn"),
     dismissModalBtn: document.getElementById("modal-dismiss-btn"),
-    seeTrainsLink: document.getElementById("modal-see-trains-link"),
     printMount: document.getElementById("print-sheet-mount")
   };
 
@@ -56,7 +120,7 @@
       str
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "child"
+        .replace(/^-+|-+$/g, "") || "custom"
     );
   }
 
@@ -64,8 +128,11 @@
     const selectedRadio = els.paperRadios.find((r) => r.checked);
     const paperKey = selectedRadio && PAPER_SPECS[selectedRadio.value] ? selectedRadio.value : "letter";
     return {
+      tool: activeTool,
       childName: sanitizeText(els.childName.value, "Liam", 24),
       stopName: sanitizeText(els.stopName.value, "Sunny Park", 28),
+      stationName: sanitizeText(els.stationName.value, "Denver", 24),
+      stationSubtitle: sanitizeText(els.stationSubtitle.value, "TRACK 1 · EXPRESS STOP", 30),
       paper: PAPER_SPECS[paperKey]
     };
   }
@@ -86,22 +153,21 @@
     while (size > minSize) {
       ctx.font = `${weight} ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
       if (ctx.measureText(text).width <= maxWidth) break;
-      size -= 2;
+      size -= 1.5;
     }
     return size;
   }
 
   /**
-   * Renders the black-and-white home-printer-friendly personalized
-   * "One Sunny Stop" activity sheet onto any canvas size.
+   * TOOL 1: Renders the black-and-white home-printer-friendly personalized
+   * "One Sunny Stop" kids minibus activity sheet onto any canvas size.
    */
-  function renderActivitySheet(canvas, config) {
+  function renderBusActivitySheet(canvas, config) {
     const W = canvas.width;
     const H = canvas.height;
     const ctx = canvas.getContext("2d");
-    const u = W / 850; // Base unit relative to 850px reference width
+    const u = W / 850;
 
-    // Crisp white paper background
     ctx.save();
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, W, H);
@@ -113,7 +179,6 @@
     drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 16 * u);
     ctx.stroke();
 
-    // Inner subtle dashed border
     ctx.strokeStyle = "#555555";
     ctx.lineWidth = 1.2 * u;
     ctx.setLineDash([6 * u, 5 * u]);
@@ -121,12 +186,10 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Top Header Band
     const headerX = pad + 24 * u;
     const headerY = pad + 26 * u;
     const headerW = W - (pad + 24 * u) * 2;
 
-    // Small top tags
     ctx.fillStyle = "#111111";
     ctx.font = `700 ${12 * u}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.textAlign = "left";
@@ -135,10 +198,10 @@
     ctx.textAlign = "right";
     ctx.fillText("ZERO SCISSORS · ZERO GLUE · PRINT & PLAY", headerX + headerW, headerY + 12 * u);
 
-    // Main Personalized Title
-    const possessive = config.childName.endsWith("s") || config.childName.endsWith("S")
-      ? `${config.childName}'`
-      : `${config.childName}'s`;
+    const possessive =
+      config.childName.endsWith("s") || config.childName.endsWith("S")
+        ? `${config.childName}'`
+        : `${config.childName}'s`;
     const mainTitle = `${possessive.toUpperCase()} ONE SUNNY STOP`;
     ctx.textAlign = "left";
     ctx.fillStyle = "#111111";
@@ -146,7 +209,7 @@
     ctx.font = `800 ${titleSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(mainTitle, headerX, headerY + 52 * u);
 
-    // Driver Badge Box (top right)
+    // Driver Badge Box
     const badgeW = 178 * u;
     const badgeH = 44 * u;
     const badgeX = headerX + headerW - badgeW;
@@ -162,7 +225,6 @@
     ctx.font = `800 ${driverSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(config.childName, badgeX + badgeW / 2, badgeY + 35 * u);
 
-    // Divider line
     const div1Y = headerY + 78 * u;
     ctx.strokeStyle = "#111111";
     ctx.lineWidth = 1.8 * u;
@@ -171,9 +233,7 @@
     ctx.lineTo(headerX + headerW, div1Y);
     ctx.stroke();
 
-    // =========================================================================
     // ACTIVITY 1: COLOR YOUR PERSONALIZED MINIBUS
-    // =========================================================================
     const act1Y = div1Y + 18 * u;
     ctx.textAlign = "left";
     ctx.fillStyle = "#111111";
@@ -182,7 +242,6 @@
     ctx.font = `500 ${13 * u}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(`Draw yourself in the driver's seat and color ${possessive} bus!`, headerX + 220 * u, act1Y + 14 * u);
 
-    // Illustration Box
     const sceneX = headerX;
     const sceneY = act1Y + 26 * u;
     const sceneW = headerW;
@@ -192,7 +251,7 @@
     drawRoundedRect(ctx, sceneX, sceneY, sceneW, sceneH, 14 * u);
     ctx.stroke();
 
-    // Smiling Sun (Circle #1)
+    // Smiling Sun
     const sunX = sceneX + sceneW - 76 * u;
     const sunY = sceneY + 62 * u;
     const sunR = 30 * u;
@@ -200,7 +259,6 @@
     ctx.beginPath();
     ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
     ctx.stroke();
-    // Sun rays
     for (let i = 0; i < 10; i++) {
       const ang = (i * Math.PI * 2) / 10;
       ctx.beginPath();
@@ -208,7 +266,6 @@
       ctx.lineTo(sunX + Math.cos(ang) * (sunR + 15 * u), sunY + Math.sin(ang) * (sunR + 15 * u));
       ctx.stroke();
     }
-    // Sun face
     ctx.fillStyle = "#111111";
     ctx.beginPath();
     ctx.arc(sunX - 9 * u, sunY - 5 * u, 2.5 * u, 0, Math.PI * 2);
@@ -218,7 +275,7 @@
     ctx.arc(sunX, sunY + 2 * u, 10 * u, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // Fluffy Clouds (outline for coloring)
+    // Clouds
     function drawCloud(cx, cy, s) {
       ctx.lineWidth = 2 * u;
       ctx.beginPath();
@@ -232,7 +289,7 @@
     drawCloud(sceneX + 92 * u, sceneY + 56 * u, 0.9 * u);
     drawCloud(sceneX + 270 * u, sceneY + 46 * u, 0.72 * u);
 
-    // Ground horizon line inside scene
+    // Ground
     const groundY = sceneY + sceneH - 36 * u;
     ctx.lineWidth = 2 * u;
     ctx.beginPath();
@@ -240,7 +297,7 @@
     ctx.lineTo(sceneX + sceneW - 18 * u, groundY);
     ctx.stroke();
 
-    // Roadside Stop Sign inside scene (Circle #2)
+    // Bus Stop Sign
     const signPostX = sceneX + sceneW - 72 * u;
     ctx.lineWidth = 3 * u;
     ctx.beginPath();
@@ -258,13 +315,12 @@
     ctx.fillText("BUS", signPostX, groundY - 144 * u);
     ctx.fillText("STOP", signPostX, groundY - 132 * u);
 
-    // Big Friendly Minibus Coloring Outline
+    // Minibus Outline
     const busX = sceneX + 68 * u;
     const busY = groundY - 196 * u;
     const busW = 450 * u;
     const busH = 166 * u;
 
-    // Roof Destination Sign
     const destW = 240 * u;
     const destH = 34 * u;
     const destX = busX + 96 * u;
@@ -281,21 +337,19 @@
     ctx.font = `800 ${destFont}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(destText, destX + destW / 2, destY + 22 * u);
 
-    // Main Bus Body
     ctx.fillStyle = "#FFFFFF";
     ctx.lineWidth = 3.6 * u;
     drawRoundedRect(ctx, busX, busY, busW, busH, 30 * u);
     ctx.fill();
     ctx.stroke();
 
-    // Passenger Windows + Driver Window
     const winY = busY + 22 * u;
     const winH = 66 * u;
     const windows = [
       { x: busX + 24 * u, w: 86 * u },
       { x: busX + 124 * u, w: 86 * u },
       { x: busX + 224 * u, w: 86 * u },
-      { x: busX + 324 * u, w: 102 * u } // Driver window
+      { x: busX + 324 * u, w: 102 * u }
     ];
     ctx.lineWidth = 2.6 * u;
     windows.forEach((win) => {
@@ -303,7 +357,7 @@
       ctx.stroke();
     });
 
-    // Cute steering wheel inside driver window
+    // Steering wheel
     ctx.lineWidth = 2.2 * u;
     ctx.beginPath();
     ctx.moveTo(busX + 394 * u, winY + winH);
@@ -313,7 +367,6 @@
     ctx.ellipse(busX + 380 * u, winY + winH - 24 * u, 13 * u, 6 * u, -0.35, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Side body belt stripe + Personalized Bus Nameplate
     const stripeY = busY + 102 * u;
     ctx.lineWidth = 2.2 * u;
     ctx.beginPath();
@@ -321,7 +374,6 @@
     ctx.lineTo(busX + busW - 6 * u, stripeY);
     ctx.stroke();
 
-    // Personalized Side Panel Box
     const plateW = 200 * u;
     const plateH = 34 * u;
     const plateX = busX + 122 * u;
@@ -338,7 +390,7 @@
     ctx.font = `800 ${plateFont}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(plateLabel, plateX + plateW / 2, plateY + 23 * u);
 
-    // Front Headlight (Circle #3) & Rear Tail Light (Circle #4)
+    // Headlight & Taillight
     ctx.fillStyle = "#FFFFFF";
     ctx.lineWidth = 2.6 * u;
     ctx.beginPath();
@@ -350,7 +402,7 @@
     ctx.fill();
     ctx.stroke();
 
-    // Front & Rear Bumpers
+    // Bumpers
     ctx.lineWidth = 2.6 * u;
     drawRoundedRect(ctx, busX - 10 * u, busY + busH - 28 * u, 18 * u, 14 * u, 5 * u);
     ctx.fill();
@@ -359,7 +411,7 @@
     ctx.fill();
     ctx.stroke();
 
-    // Wheels (Circles #5 & #6)
+    // Wheels
     const wheelY = groundY - 28 * u;
     [busX + 106 * u, busX + 344 * u].forEach((wx) => {
       ctx.fillStyle = "#FFFFFF";
@@ -368,20 +420,16 @@
       ctx.arc(wx, wheelY, 34 * u, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-
       ctx.lineWidth = 2.2 * u;
       ctx.beginPath();
       ctx.arc(wx, wheelY, 17 * u, 0, Math.PI * 2);
       ctx.stroke();
-
       ctx.beginPath();
       ctx.arc(wx, wheelY, 6 * u, 0, Math.PI * 2);
       ctx.stroke();
     });
 
-    // =========================================================================
     // ACTIVITY 2: FIND & COUNT THE CIRCLES
-    // =========================================================================
     const act2Y = sceneY + sceneH + 24 * u;
     ctx.fillStyle = "#111111";
     ctx.textAlign = "left";
@@ -402,7 +450,6 @@
       box2Y + 27 * u
     );
 
-    // 6 Numbered Coloring Bubbles
     const bubbleStartX = headerX + 54 * u;
     const bubbleStep = (headerW - 108 * u) / 5;
     for (let i = 0; i < 6; i++) {
@@ -417,9 +464,7 @@
       ctx.fillText(String(i + 1), bx, by + 5 * u);
     }
 
-    // =========================================================================
-    // ACTIVITY 3: FINGER-ROAD & CALL OUT THE STOP
-    // =========================================================================
+    // ACTIVITY 3: FINGER-ROAD
     const act3Y = box2Y + box2H + 24 * u;
     ctx.textAlign = "left";
     ctx.fillStyle = "#111111";
@@ -434,7 +479,6 @@
     drawRoundedRect(ctx, headerX, box3Y, headerW, box3H, 12 * u);
     ctx.stroke();
 
-    // Winding double-line road with center dashes
     const roadYMid = box3Y + box3H * 0.54;
     const roadStartX = headerX + 94 * u;
     const roadEndX = headerX + headerW - 122 * u;
@@ -464,7 +508,7 @@
     strokeRoadPath(28 * u, "#FFFFFF", null);
     strokeRoadPath(2.4 * u, "#111111", [10 * u, 10 * u]);
 
-    // Start: Cute Home Icon
+    // Start Home Icon
     const homeX = headerX + 52 * u;
     const homeY = roadYMid + 8 * u;
     ctx.fillStyle = "#FFFFFF";
@@ -484,7 +528,7 @@
     ctx.font = `800 ${11 * u}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText("START", homeX, homeY + 38 * u);
 
-    // Finish: Personalized Stop Flag Card
+    // Finish Stop Flag Card
     const destBoxW = 104 * u;
     const destBoxH = 62 * u;
     const destBoxX = headerX + headerW - destBoxW - 14 * u;
@@ -502,7 +546,6 @@
     ctx.font = `800 ${stopFont}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(config.stopName, destBoxX + destBoxW / 2, destBoxY + 42 * u);
 
-    // Role-play prompt at bottom of Activity 3 box
     ctx.textAlign = "center";
     ctx.font = `600 ${13 * u}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
     ctx.fillText(
@@ -511,9 +554,6 @@
       box3Y + box3H - 16 * u
     );
 
-    // =========================================================================
-    // FOOTER
-    // =========================================================================
     const footY = H - pad - 16 * u;
     ctx.fillStyle = "#333333";
     ctx.textAlign = "left";
@@ -524,6 +564,443 @@
     ctx.fillText("Want 2 foldable 3D paper minibuses? → whop.com/foldfleet/mb-build/", headerX + headerW, footY);
 
     ctx.restore();
+  }
+
+  /**
+   * TOOL 2: Renders the mathematically accurate 1:160 Scale Check Ruler (30 mm
+   * calibration + 1:160 scale bar), 5 mm Precision Stop Challenge Gauge, and
+   * double-sided Fold-and-Stand Custom Train Station Sign onto US Letter or A4.
+   */
+  function renderTrainStationSheet(canvas, config) {
+    const W = canvas.width;
+    const H = canvas.height;
+    const ctx = canvas.getContext("2d");
+
+    // True physical millimeter-to-pixel scale for exact 100% printing
+    const mmX = W / config.paper.mmW;
+    const mmY = H / config.paper.mmH;
+    const mm = (mmX + mmY) / 2;
+    const fontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer technical frame (10 mm margin)
+    const mX = 10 * mmX;
+    const mY = 10 * mmY;
+    const innerW = W - 2 * mX;
+    const innerH = H - 2 * mY;
+
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.65 * mm;
+    drawRoundedRect(ctx, mX, mY, innerW, innerH, 3 * mm);
+    ctx.stroke();
+
+    // Header band
+    const cX = mX + 6 * mmX;
+    const cW = innerW - 12 * mmX;
+    let curY = mY + 7 * mmY;
+
+    ctx.fillStyle = "#111111";
+    ctx.font = `700 ${3.0 * mm}px ${fontStack}`;
+    ctx.textAlign = "left";
+    ctx.fillText("FOLDFLEET · RAILWAY TOOLKIT (FREE PRINTABLE · NO SIGN-UP)", cX, curY + 2.5 * mmY);
+    ctx.textAlign = "right";
+    ctx.fillText(`PRINT AT 100% / ACTUAL SIZE · ${config.paper.label.toUpperCase()}`, cX + cW, curY + 2.5 * mmY);
+
+    curY += 6.5 * mmY;
+    const mainTitle = `${config.stationName.toUpperCase()} STATION SIGN & 1:160 RULER`;
+    ctx.textAlign = "left";
+    const tSize = fitText(ctx, mainTitle, cW, 7.2 * mm, 4.6 * mm, "800");
+    ctx.font = `800 ${tSize}px ${fontStack}`;
+    ctx.fillText(mainTitle, cX, curY + 5.5 * mmY);
+
+    curY += 7.5 * mmY;
+    const subLine = "Includes: (1) 30 mm Print Check + 1:160 N-Scale Ruler  (2) 5 mm Stop Gauge  (3) Custom Fold-and-Stand Sign";
+    const subFont = fitText(ctx, subLine, cW, 2.9 * mm, 2.1 * mm, "500");
+    ctx.font = `500 ${subFont}px ${fontStack}`;
+    ctx.fillStyle = "#333333";
+    ctx.fillText(subLine, cX, curY + 2.0 * mmY);
+
+    curY += 4.5 * mmY;
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.5 * mm;
+    ctx.beginPath();
+    ctx.moveTo(cX, curY);
+    ctx.lineTo(cX + cW, curY);
+    ctx.stroke();
+
+    // =========================================================================
+    // SECTION 1: EXACT 30 mm CALIBRATION RULER + 1:160 SCALE REFERENCE BAR
+    // =========================================================================
+    curY += 4.2 * mmY;
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.font = `800 ${3.6 * mm}px ${fontStack}`;
+    ctx.fillText("1. PRINT CALIBRATION (EXACT 30 mm CHECK) & 1:160 N-SCALE RULER", cX, curY + 2.2 * mmY);
+
+    curY += 4.2 * mmY;
+    const sec1H = 39 * mmY;
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.45 * mm;
+    drawRoundedRect(ctx, cX, curY, cW, sec1H, 2.5 * mm);
+    ctx.stroke();
+
+    // Left Box: Exact 30 mm Print Calibration Bar (30.00 mm wide!)
+    const calX = cX + 5 * mmX;
+    const calY = curY + 6.5 * mmY;
+    const calW = 30 * mmX;
+    const calH = 11.5 * mmY;
+
+    ctx.fillStyle = "#111111";
+    ctx.font = `800 ${2.9 * mm}px ${fontStack}`;
+    ctx.textAlign = "left";
+    ctx.fillText("30 mm PRINT CHECK", calX, calY - 1.6 * mmY);
+
+    // Alternating 5 mm calibration blocks inside 30 mm box
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#111111" : "#FFFFFF";
+      ctx.fillRect(calX + i * 5 * mmX, calY, 5 * mmX, 4.2 * mmY);
+    }
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.4 * mm;
+    ctx.strokeRect(calX, calY, calW, calH);
+
+    // 1 mm ticks along bottom of 30 mm box
+    for (let m = 0; m <= 30; m++) {
+      const tx = calX + m * mmX;
+      const tickH = m % 10 === 0 ? 5.2 * mmY : m % 5 === 0 ? 3.8 * mmY : 2.1 * mmY;
+      ctx.lineWidth = m % 5 === 0 ? 0.4 * mm : 0.25 * mm;
+      ctx.beginPath();
+      ctx.moveTo(tx, calY + calH);
+      ctx.lineTo(tx, calY + calH - tickH);
+      ctx.stroke();
+    }
+
+    // Labels 0, 10, 20, 30 mm
+    ctx.fillStyle = "#111111";
+    ctx.font = `700 ${2.4 * mm}px ${fontStack}`;
+    ctx.textAlign = "center";
+    [0, 10, 20, 30].forEach((val) => {
+      ctx.fillText(`${val}`, calX + val * mmX, calY + calH + 3.2 * mmY);
+    });
+    ctx.textAlign = "left";
+    ctx.font = `600 ${2.3 * mm}px ${fontStack}`;
+    ctx.fillStyle = "#333333";
+    ctx.fillText("Verify with ruler: must equal", calX, calY + calH + 7.5 * mmY);
+    ctx.fillText("30.0 mm (1.18 in) at 100%.", calX, calY + calH + 10.8 * mmY);
+
+    // Right Box: Exact 1:160 (N Scale) Ruler — 0 to 125 mm (0 to 20.0 m prototype)
+    const rulerX = calX + 41 * mmX;
+    const rulerW = 125 * mmX;
+    const rulerY = curY + 6.5 * mmY;
+    const rulerH = 21 * mmY;
+
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.font = `800 ${2.8 * mm}px ${fontStack}`;
+    ctx.fillText("1:160 SCALE RULER (TOP: REAL METERS AT 1:160 · BOTTOM: MILLIMETERS)", rulerX, rulerY - 1.6 * mmY);
+
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.45 * mm;
+    ctx.strokeRect(rulerX, rulerY, rulerW, rulerH);
+
+    // Top edge: 1:160 scale meters (1 m = 6.25 mm; 0 to 20 m = 125 mm)
+    for (let meter = 0; meter <= 20; meter++) {
+      const tx = rulerX + meter * 6.25 * mmX;
+      const isMajor = meter % 5 === 0;
+      const tickH = isMajor ? 5.4 * mmY : 3.2 * mmY;
+      ctx.lineWidth = isMajor ? 0.45 * mm : 0.25 * mm;
+      ctx.beginPath();
+      ctx.moveTo(tx, rulerY);
+      ctx.lineTo(tx, rulerY + tickH);
+      ctx.stroke();
+
+      if (isMajor) {
+        ctx.fillStyle = "#111111";
+        ctx.textAlign = meter === 0 ? "left" : meter === 20 ? "right" : "center";
+        const labelX = meter === 0 ? tx + 1.0 * mmX : meter === 20 ? tx - 1.0 * mmX : tx;
+        ctx.font = `700 ${2.3 * mm}px ${fontStack}`;
+        ctx.fillText(`${meter}m`, labelX, rulerY + 8.2 * mmY);
+      }
+    }
+
+    // Center divider inside ruler
+    ctx.strokeStyle = "#999999";
+    ctx.lineWidth = 0.2 * mm;
+    ctx.setLineDash([1.5 * mm, 1.5 * mm]);
+    ctx.beginPath();
+    ctx.moveTo(rulerX, rulerY + rulerH / 2);
+    ctx.lineTo(rulerX + rulerW, rulerY + rulerH / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Bottom edge: Metric mm ticks (0 to 125 mm)
+    ctx.strokeStyle = "#111111";
+    for (let m = 0; m <= 125; m++) {
+      const tx = rulerX + m * mmX;
+      const is10 = m % 10 === 0;
+      const is5 = m % 5 === 0;
+      const tickH = is10 ? 5.2 * mmY : is5 ? 3.6 * mmY : 1.9 * mmY;
+      ctx.lineWidth = is10 ? 0.42 * mm : is5 ? 0.3 * mm : 0.2 * mm;
+      ctx.beginPath();
+      ctx.moveTo(tx, rulerY + rulerH);
+      ctx.lineTo(tx, rulerY + rulerH - tickH);
+      ctx.stroke();
+
+      if (is10 && m <= 120) {
+        ctx.fillStyle = "#111111";
+        ctx.textAlign = m === 0 ? "left" : "center";
+        const labelX = m === 0 ? tx + 1.0 * mmX : tx;
+        ctx.font = `700 ${2.2 * mm}px ${fontStack}`;
+        ctx.fillText(`${m}`, labelX, rulerY + rulerH - 6.2 * mmY);
+      }
+    }
+
+    ctx.fillStyle = "#333333";
+    ctx.textAlign = "left";
+    const tipLine = "Cut out along border for a pocket 1:160 workbench ruler (10 mm = 1.6 m prototype).";
+    const tipFont = fitText(ctx, tipLine, cX + cW - rulerX - 4 * mmX, 2.4 * mm, 1.9 * mm, "600");
+    ctx.font = `600 ${tipFont}px ${fontStack}`;
+    ctx.fillText(tipLine, rulerX, rulerY + rulerH + 4.5 * mmY);
+
+    // =========================================================================
+    // SECTION 2: 5 mm PRECISION STOP CHALLENGE GAUGE
+    // =========================================================================
+    curY += sec1H + 4.5 * mmY;
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.font = `800 ${3.6 * mm}px ${fontStack}`;
+    ctx.fillText("2. 5 mm PRECISION STOP CHALLENGE GAUGE (CUT & PLACE BESIDE TRACK)", cX, curY + 2.2 * mmY);
+
+    curY += 4.2 * mmY;
+    const sec2H = 34 * mmY;
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.45 * mm;
+    drawRoundedRect(ctx, cX, curY, cW, sec2H, 2.5 * mm);
+    ctx.stroke();
+
+    // Draw the 160 mm long Stop Challenge Strip centered inside section 2
+    const stripW = 160 * mmX;
+    const stripH = 16.5 * mmY;
+    const stripX = cX + (cW - stripW) / 2;
+    const stripY = curY + 6.0 * mmY;
+
+    // Cut outline
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.5 * mm;
+    ctx.strokeRect(stripX, stripY, stripW, stripH);
+
+    // Approach Zone (0 to 115 mm), 5 mm Perfect Stop Zone (115 to 120 mm), Overshoot Zone (120 to 160 mm)
+    const stopStartX = stripX + 115 * mmX;
+    const stopW = 5 * mmX; // EXACT 5.00 mm window!
+
+    // Light hatch on approach zone
+    ctx.fillStyle = "#F3F3F3";
+    ctx.fillRect(stripX + 0.3 * mmX, stripY + 0.3 * mmY, 114.7 * mmX, stripH - 0.6 * mmY);
+
+    // High-contrast 5 mm STOP TARGET ZONE
+    ctx.fillStyle = "#111111";
+    ctx.fillRect(stopStartX, stripY, stopW, stripH);
+
+    // White inner crosshair inside 5 mm stop zone
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 0.35 * mm;
+    ctx.beginPath();
+    ctx.moveTo(stopStartX + stopW / 2, stripY + 1.5 * mmY);
+    ctx.lineTo(stopStartX + stopW / 2, stripY + stripH - 1.5 * mmY);
+    ctx.stroke();
+
+    // Diagonal hazard stripes in overshoot zone (120 to 160 mm)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(stopStartX + stopW, stripY, 40 * mmX, stripH);
+    ctx.clip();
+    ctx.strokeStyle = "#CCCCCC";
+    ctx.lineWidth = 0.8 * mm;
+    for (let dx = -stripH; dx < 45 * mmX; dx += 4 * mmX) {
+      ctx.beginPath();
+      ctx.moveTo(stopStartX + stopW + dx, stripY + stripH);
+      ctx.lineTo(stopStartX + stopW + dx + stripH, stripY);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Precision 1 mm ticks from -20 mm to +20 mm around the 5 mm Stop Zone
+    ctx.strokeStyle = "#111111";
+    for (let rel = -20; rel <= 25; rel++) {
+      const tx = stopStartX + rel * mmX;
+      if (tx < stripX || tx > stripX + stripW) continue;
+      const isMajor = rel % 5 === 0;
+      const tickH = isMajor ? 4.5 * mmY : 2.5 * mmY;
+      ctx.lineWidth = isMajor ? 0.38 * mm : 0.22 * mm;
+      ctx.beginPath();
+      ctx.moveTo(tx, stripY + stripH);
+      ctx.lineTo(tx, stripY + stripH + tickH);
+      ctx.stroke();
+    }
+
+    // Labels on the Stop Challenge Strip
+    ctx.fillStyle = "#111111";
+    ctx.font = `800 ${3.0 * mm}px ${fontStack}`;
+    ctx.textAlign = "left";
+    ctx.fillText(`APPROACH TO ${config.stationName.toUpperCase()} → → →`, stripX + 4 * mmX, stripY + 7.5 * mmY);
+    ctx.font = `600 ${2.4 * mm}px ${fontStack}`;
+    ctx.fillText("Slide your paper train cab nose smoothly toward the black 5 mm stop band.", stripX + 4 * mmX, stripY + 13 * mmY);
+
+    ctx.textAlign = "center";
+    ctx.font = `800 ${2.8 * mm}px ${fontStack}`;
+    ctx.fillText("OVERSHOOT", stopStartX + stopW + 20 * mmX, stripY + 10.2 * mmY);
+
+    // Callout arrow & label pointing to exact 5 mm band
+    ctx.font = `800 ${2.9 * mm}px ${fontStack}`;
+    ctx.fillText("EXACT 5 mm STOP ZONE", stopStartX + stopW / 2, stripY - 1.8 * mmY);
+
+    ctx.fillStyle = "#333333";
+    ctx.font = `600 ${2.5 * mm}px ${fontStack}`;
+    ctx.textAlign = "left";
+    ctx.fillText("Challenge: Stop your train nose inside the exact 5 mm band on your first try! Best score:  [   ] mm", stripX, stripY + stripH + 8.5 * mmY);
+
+    // =========================================================================
+    // SECTION 3: CUSTOM DOUBLE-SIDED FOLD-AND-STAND TRAIN STATION SIGN
+    // =========================================================================
+    curY += sec2H + 4.5 * mmY;
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.font = `800 ${3.6 * mm}px ${fontStack}`;
+    ctx.fillText("3. CUSTOM FOLD-AND-STAND TRAIN STATION SIGN (DOUBLE-SIDED TABLETOP TENT)", cX, curY + 2.2 * mmY);
+
+    curY += 4.2 * mmY;
+    const legLine = "Legend: Solid outer line = CUT | Dashed line = MOUNTAIN FOLD | Fold bottom tabs inward & tape/glue to stand.";
+    const legFont = fitText(ctx, legLine, cW, 2.5 * mm, 1.9 * mm, "500");
+    ctx.font = `500 ${legFont}px ${fontStack}`;
+    ctx.fillStyle = "#333333";
+    ctx.fillText(legLine, cX, curY + 1.8 * mmY);
+
+    // Sign Net geometry (centered horizontally)
+    const signW = 136 * mmX;
+    const faceH = 38 * mmY;
+    const tabH = 13.5 * mmY;
+    const signX = cX + (cW - signW) / 2;
+    const topTabY = curY + 4.5 * mmY;
+    const backFaceY = topTabY + tabH;
+    const frontFaceY = backFaceY + faceH;
+    const botTabY = frontFaceY + faceH;
+
+    // Helper to draw one station sign face
+    function drawSignFace(x, y, w, h, inverted) {
+      ctx.save();
+      if (inverted) {
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate(Math.PI);
+        ctx.translate(-(x + w / 2), -(y + h / 2));
+      }
+
+      // Classic railway sign outer frame
+      const inset = 3.5 * mm;
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.1 * mm;
+      drawRoundedRect(ctx, x + inset, y + inset, w - 2 * inset, h - 2 * inset, 2.5 * mm);
+      ctx.stroke();
+
+      // Top dark railway header stripe
+      const bandH = 8.5 * mmY;
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(x + inset + 1 * mm, y + inset + 1 * mm, w - 2 * (inset + 1 * mm), bandH);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.font = `700 ${3.0 * mm}px ${fontStack}`;
+      ctx.fillText(config.stationSubtitle.toUpperCase(), x + w / 2, y + inset + 6.6 * mmY);
+
+      // Large Bold Station Name
+      ctx.fillStyle = "#111111";
+      const stationUpper = config.stationName.toUpperCase();
+      const sFont = fitText(ctx, stationUpper, w - 18 * mmX, 13.5 * mm, 6.5 * mm, "900");
+      ctx.font = `900 ${sFont}px ${fontStack}`;
+      ctx.fillText(stationUpper, x + w / 2, y + h * 0.67);
+
+      // Bottom directional arrows & scale tag
+      ctx.font = `700 ${2.6 * mm}px ${fontStack}`;
+      ctx.fillStyle = "#333333";
+      ctx.textAlign = "left";
+      ctx.fillText("◀ PREV", x + inset + 4 * mmX, y + h - inset - 2.6 * mmY);
+      ctx.textAlign = "center";
+      ctx.fillText("FOLDFLEET RAILWAY · 1:160", x + w / 2, y + h - inset - 2.6 * mmY);
+      ctx.textAlign = "right";
+      ctx.fillText("NEXT ▶", x + w - inset - 4 * mmX, y + h - inset - 2.6 * mmY);
+
+      ctx.restore();
+    }
+
+    // Draw Top Base Tab (trapezoid)
+    const bevel = 6 * mmX;
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.55 * mm;
+    ctx.beginPath();
+    ctx.moveTo(signX + bevel, topTabY);
+    ctx.lineTo(signX + signW - bevel, topTabY);
+    ctx.lineTo(signX + signW, backFaceY);
+    ctx.lineTo(signX + signW, botTabY);
+    ctx.lineTo(signX + signW - bevel, botTabY + tabH);
+    ctx.lineTo(signX + bevel, botTabY + tabH);
+    ctx.lineTo(signX, botTabY);
+    ctx.lineTo(signX, backFaceY);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Fold lines (dashed)
+    ctx.save();
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 0.45 * mm;
+    ctx.setLineDash([2.5 * mm, 2 * mm]);
+    [backFaceY, frontFaceY, botTabY].forEach((fy) => {
+      ctx.beginPath();
+      ctx.moveTo(signX, fy);
+      ctx.lineTo(signX + signW, fy);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Tab instructions
+    ctx.fillStyle = "#555555";
+    ctx.textAlign = "center";
+    ctx.font = `700 ${2.7 * mm}px ${fontStack}`;
+    ctx.fillText("BASE TAB A — FOLD BACK & GLUE/TAPE TO BASE TAB B", signX + signW / 2, topTabY + tabH * 0.62);
+    ctx.fillText("BASE TAB B — FOLD BACK & GLUE/TAPE UNDER BASE TAB A", signX + signW / 2, botTabY + tabH * 0.62);
+
+    // Center crease label
+    ctx.fillStyle = "#111111";
+    ctx.font = `700 ${2.2 * mm}px ${fontStack}`;
+    ctx.fillText("✂ CUT SOLID OUTER LINE  ·  FOLD DASHED CENTER CREASE (TOP RIDGE)", signX + signW / 2, frontFaceY - 0.8 * mmY);
+
+    // Draw Back Face (inverted so it reads upright when folded into tent!)
+    drawSignFace(signX, backFaceY, signW, faceH, true);
+    // Draw Front Face (upright)
+    drawSignFace(signX, frontFaceY, signW, faceH, false);
+
+    // =========================================================================
+    // FOOTER
+    // =========================================================================
+    const footY = H - mY - 3.5 * mmY;
+    ctx.fillStyle = "#333333";
+    ctx.textAlign = "left";
+    ctx.font = `600 ${2.6 * mm}px ${fontStack}`;
+    ctx.fillText(`FoldFleet · Custom Station Sign & 1:160 Ruler (${config.paper.label} · 100% Scale)`, cX, footY);
+
+    ctx.textAlign = "right";
+    ctx.fillText("Free Train Head Starter ($0) & $2.99 Drawing Kit → whop.com/foldfleet/", cX + cW, footY);
+
+    ctx.restore();
+  }
+
+  function renderActiveSheet(canvas, config) {
+    if (config.tool === "train") {
+      renderTrainStationSheet(canvas, config);
+    } else {
+      renderBusActivitySheet(canvas, config);
+    }
   }
 
   /**
@@ -542,7 +1019,7 @@
     const encoder = new TextEncoder();
     const chunks = [];
     let offset = 0;
-    const offsets = [0]; // Object 0 is always free
+    const offsets = [0];
 
     function pushStr(str) {
       const bytes = encoder.encode(str);
@@ -564,24 +1041,19 @@
     const ph = paper.ptH.toFixed(2);
     const contentStream = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
 
-    // PDF Header with binary marker comment
     pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
 
-    // 1: Catalog
     startObj(1);
     pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
-    // 2: Pages
     startObj(2);
     pushStr("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
 
-    // 3: Page
     startObj(3);
     pushStr(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
     );
 
-    // 4: Image XObject (JPEG / DCTDecode)
     startObj(4);
     pushStr(
       `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
@@ -589,11 +1061,9 @@
     pushBytes(imgBytes);
     pushStr("\nendstream\nendobj\n");
 
-    // 5: Page Content Stream
     startObj(5);
     pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
 
-    // XRef Table
     const xrefOffset = offset;
     pushStr(`xref\n0 ${offsets.length}\n`);
     pushStr("0000000000 65535 f \n");
@@ -601,12 +1071,71 @@
       pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
     }
 
-    // Trailer
     pushStr(
       `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
     );
 
     return new Blob(chunks, { type: "application/pdf" });
+  }
+
+  function buildShareUrl(config) {
+    const shareUrl = new URL(window.location.href);
+    shareUrl.search = "";
+    shareUrl.searchParams.set("tool", config.tool);
+    if (config.tool === "train") {
+      shareUrl.searchParams.set("station", config.stationName);
+      if (config.stationSubtitle) {
+        shareUrl.searchParams.set("sub", config.stationSubtitle);
+      }
+    } else {
+      shareUrl.searchParams.set("name", config.childName);
+      shareUrl.searchParams.set("stop", config.stopName);
+    }
+    shareUrl.searchParams.set("paper", config.paper.id);
+    shareUrl.hash = "generator";
+    return shareUrl.toString();
+  }
+
+  function copyToClipboard(urlStr, targetEl, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(urlStr)
+        .then(() => {
+          targetEl.textContent = successMsg;
+        })
+        .catch(() => {
+          targetEl.textContent = `Share link ready: ${urlStr}`;
+        });
+    } else {
+      targetEl.textContent = `Share link ready: ${urlStr}`;
+    }
+  }
+
+  function setActiveTool(toolKey) {
+    activeTool = toolKey === "train" ? "train" : "bus";
+    const meta = TOOL_META[activeTool];
+
+    const isBus = activeTool === "bus";
+    els.tabBus.classList.toggle("is-active", isBus);
+    els.tabBus.setAttribute("aria-selected", String(isBus));
+    els.tabTrain.classList.toggle("is-active", !isBus);
+    els.tabTrain.setAttribute("aria-selected", String(!isBus));
+
+    els.panelBus.hidden = !isBus;
+    els.panelTrain.hidden = isBus;
+
+    els.heroEyebrow.innerHTML = `<span class="dot"></span> ${meta.eyebrow}`;
+    els.heroTitle.textContent = meta.title;
+    els.heroLead.innerHTML = meta.lead;
+    els.downloadBtn.textContent = meta.downloadLabel;
+    els.previewModeBadge.textContent = meta.previewBadge;
+
+    els.heroBenefits.innerHTML = meta.benefits.map((b) => `<li>${b}</li>`).join("");
+    els.starterStripText.innerHTML = meta.starterHtml;
+    els.starterStripCta.href = meta.starterUrl;
+    els.starterStripCta.textContent = meta.starterBtn;
+
+    updatePreview();
   }
 
   function updatePreview() {
@@ -619,11 +1148,84 @@
       els.canvas.height = config.paper.previewH;
     }
     els.paperLabel.textContent = config.paper.meta;
-    renderActivitySheet(els.canvas, config);
+    renderActiveSheet(els.canvas, config);
   }
 
-  function openUpgradeModal(childName) {
-    els.modalChildName.textContent = childName;
+  function renderModalOffers(config) {
+    if (config.tool === "train") {
+      els.modalTitle.textContent = `${config.stationName} Station Sign & 1:160 Ruler Is Ready!`;
+      els.modalSubtitle.innerHTML =
+        'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. Ready for a full train to stop at your new station?';
+      els.modalSwitchToolBtn.textContent = "Switch to Personalized Kids Bus Generator (Zero Scissors) →";
+      els.modalOffers.innerHTML = `
+        <a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$2.99</span>
+            <span class="offer-tag">Most Popular Starter · Only $2.99</span>
+          </div>
+          <h3>8-Step Perspective Drawing Kit</h3>
+          <p>Draw a twin-unit locomotive step by step in crisp perspective + coloring sheets. Instant PDF.</p>
+          <span class="offer-cta">Unlock Starter Kit — $2.99 →</span>
+        </a>
+        <a class="modal-offer-card" href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-free">Free · $0</span>
+            <span class="offer-tag">Complete Cab Starter</span>
+          </div>
+          <h3>First Stop — Complete Train Head Pack</h3>
+          <p>Grab the free printable train cab warm-up &amp; station challenge pack on Whop ($0).</p>
+          <span class="offer-cta">Claim Free Pack ($0) →</span>
+        </a>
+        <a class="modal-offer-card" href="https://whop.com/foldfleet/twin-locomotive-printable-paper-model/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$6.99</span>
+            <span class="offer-tag">22 cm Foldable Model</span>
+          </div>
+          <h3>22 cm Twin Locomotive Paper Model</h3>
+          <p>Cut-and-fold twin locomotive paper model with railway liveries &amp; illustrated assembly guide.</p>
+          <span class="offer-cta">Get 22 cm Model — $6.99 →</span>
+        </a>
+        <a class="modal-offer-card" href="https://whop.com/foldfleet/station-layout-paper-train-dispatch-game/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$12.99</span>
+            <span class="offer-tag">Complete Station Scene</span>
+          </div>
+          <h3>Station World &amp; Dispatch Game</h3>
+          <p>Full tabletop station layout, passenger coaches &amp; railway dispatch mission cards.</p>
+          <span class="offer-cta">Get Station World — $12.99 →</span>
+        </a>
+      `;
+    } else {
+      els.modalTitle.textContent = `${config.childName}'s Activity Page Is Ready to Print!`;
+      els.modalSubtitle.innerHTML =
+        'While the printer warms up, turn today\'s coloring page into a real <strong>3D foldable paper minibus</strong> for just $2.99.';
+      els.modalSwitchToolBtn.textContent = "Try the Custom Train Station Sign & 1:160 Ruler →";
+      els.modalOffers.innerHTML = `
+        <a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/mb-build/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$2.99</span>
+            <span class="offer-tag">Most Popular Starter · Only $2.99</span>
+          </div>
+          <h3>MB Build — 2 Foldable 3D Paper Minibuses</h3>
+          <p>1 full-color + 1 paint-your-own foldable minibus shell, practice fold strip &amp; swappable badges. Instant PDF.</p>
+          <span class="offer-cta">Unlock MB Build — $2.99 →</span>
+        </a>
+        <a class="modal-offer-card" href="https://whop.com/foldfleet/mb-family-pack/" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$6.99</span>
+            <span class="offer-tag">9-Page Complete Pack</span>
+          </div>
+          <h3>MB Family Pack — Build + Draw + 3-Stop World</h3>
+          <p>Includes both 3D minibuses, guided drawing sheets, 3-stop play map, stand-up signs &amp; mission cards.</p>
+          <span class="offer-cta">Get Family Pack — $6.99 →</span>
+        </a>
+      `;
+    }
+  }
+
+  function openUpgradeModal(config) {
+    renderModalOffers(config);
+    els.modalShareFeedback.textContent = "";
     els.modal.hidden = false;
     els.modal.setAttribute("aria-hidden", "false");
   }
@@ -635,21 +1237,24 @@
 
   function generateAndDownloadPdf() {
     const config = getConfig();
+    const meta = TOOL_META[config.tool];
     els.downloadBtn.disabled = true;
     els.downloadBtn.textContent = "Generating 300 DPI PDF…";
 
-    // Yield one frame so button state paints smoothly
     requestAnimationFrame(() => {
       try {
         const offscreen = document.createElement("canvas");
         offscreen.width = config.paper.exportW;
         offscreen.height = config.paper.exportH;
-        renderActivitySheet(offscreen, config);
+        renderActiveSheet(offscreen, config);
 
         const pdfBlob = canvasToPdfBlob(offscreen, config.paper);
-        const filename = `FoldFleet-One-Sunny-Stop-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
-        const url = URL.createObjectURL(pdfBlob);
+        const filename =
+          config.tool === "train"
+            ? `FoldFleet-Station-Sign-160-Ruler-${sanitizeFilenamePart(config.stationName)}-${config.paper.id}.pdf`
+            : `FoldFleet-One-Sunny-Stop-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
 
+        const url = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
         link.href = url;
         link.download = filename;
@@ -659,14 +1264,14 @@
 
         setTimeout(() => URL.revokeObjectURL(url), 15000);
 
-        els.status.textContent = `Downloaded ${filename} (${Math.round(pdfBlob.size / 1024)} KB) — ready to print!`;
-        openUpgradeModal(config.childName);
+        els.status.textContent = `Downloaded ${filename} (${Math.round(pdfBlob.size / 1024)} KB) — print at 100% / Actual Size!`;
+        openUpgradeModal(config);
       } catch (err) {
         console.error("PDF generation failed:", err);
         els.status.textContent = "Could not generate PDF in this browser. Please try 'Print Directly' below.";
       } finally {
         els.downloadBtn.disabled = false;
-        els.downloadBtn.textContent = "Download Free Personalized PDF ($0 · No Sign-up)";
+        els.downloadBtn.textContent = meta.downloadLabel;
       }
     });
   }
@@ -676,11 +1281,14 @@
     const offscreen = document.createElement("canvas");
     offscreen.width = Math.round(config.paper.exportW * 0.65);
     offscreen.height = Math.round(config.paper.exportH * 0.65);
-    renderActivitySheet(offscreen, config);
+    renderActiveSheet(offscreen, config);
 
     const img = document.createElement("img");
     img.src = offscreen.toDataURL("image/png");
-    img.alt = `${config.childName}'s One Sunny Stop printable activity sheet`;
+    img.alt =
+      config.tool === "train"
+        ? `${config.stationName} custom train station sign and 1:160 scale ruler`
+        : `${config.childName}'s One Sunny Stop printable activity sheet`;
     els.printMount.innerHTML = "";
     els.printMount.appendChild(img);
 
@@ -689,49 +1297,50 @@
     };
   }
 
-  function copyShareLink() {
-    const config = getConfig();
-    const shareUrl = new URL(window.location.href);
-    shareUrl.searchParams.set("name", config.childName);
-    shareUrl.searchParams.set("stop", config.stopName);
-    shareUrl.searchParams.set("paper", config.paper.id);
-    shareUrl.hash = "generator";
-
-    const urlStr = shareUrl.toString();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(urlStr)
-        .then(() => {
-          els.status.textContent = "Custom share link copied! Send it to a parent or homeschool friend.";
-        })
-        .catch(() => {
-          els.status.textContent = `Share link ready: ${urlStr}`;
-        });
-    } else {
-      els.status.textContent = `Share link ready: ${urlStr}`;
-    }
-  }
-
   function applyQueryParams() {
     const params = new URLSearchParams(window.location.search);
+    const qTool = params.get("tool");
     const qName = params.get("name");
     const qStop = params.get("stop");
+    const qStation = params.get("station");
+    const qSub = params.get("sub");
     const qPaper = params.get("paper");
+
     if (qName) els.childName.value = qName.slice(0, 24);
     if (qStop) els.stopName.value = qStop.slice(0, 28);
+    if (qStation) els.stationName.value = qStation.slice(0, 24);
+    if (qSub) els.stationSubtitle.value = qSub.slice(0, 30);
     if (qPaper && PAPER_SPECS[qPaper]) {
       els.paperRadios.forEach((r) => {
         r.checked = r.value === qPaper;
       });
     }
+
+    if (qTool === "train" || (qStation && qTool !== "bus")) {
+      setActiveTool("train");
+    } else {
+      setActiveTool("bus");
+    }
   }
 
-  // Event listeners
+  // Tab & tool switcher listeners
+  els.tabBus.addEventListener("click", () => setActiveTool("bus"));
+  els.tabTrain.addEventListener("click", () => setActiveTool("train"));
+  els.switchToolLinks.forEach((el) => {
+    el.addEventListener("click", () => {
+      setActiveTool(el.dataset.switchTool || "bus");
+    });
+  });
+
+  // Live input listeners
   els.childName.addEventListener("input", updatePreview);
   els.stopName.addEventListener("input", updatePreview);
+  els.stationName.addEventListener("input", updatePreview);
+  els.stationSubtitle.addEventListener("input", updatePreview);
   els.paperRadios.forEach((r) => r.addEventListener("change", updatePreview));
 
-  els.presetChips.forEach((chip) => {
+  // Preset chips
+  els.busPresets.forEach((chip) => {
     chip.addEventListener("click", () => {
       els.childName.value = chip.dataset.name || "Liam";
       els.stopName.value = chip.dataset.stop || "Sunny Park";
@@ -739,13 +1348,46 @@
     });
   });
 
+  els.trainPresets.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      els.stationName.value = chip.dataset.station || "Denver";
+      els.stationSubtitle.value = chip.dataset.subtitle || "TRACK 1 · EXPRESS STOP";
+      updatePreview();
+    });
+  });
+
+  // Actions
   els.downloadBtn.addEventListener("click", generateAndDownloadPdf);
   els.printBtn.addEventListener("click", printDirectly);
-  els.copyLinkBtn.addEventListener("click", copyShareLink);
+  els.copyLinkBtn.addEventListener("click", () => {
+    const urlStr = buildShareUrl(getConfig());
+    copyToClipboard(
+      urlStr,
+      els.status,
+      "✓ Custom link copied! Share it with a friend, parent group, or railfan club."
+    );
+  });
 
+  // Modal listeners
+  els.modalCopyLinkBtn.addEventListener("click", () => {
+    const urlStr = buildShareUrl(getConfig());
+    copyToClipboard(
+      urlStr,
+      els.modalShareFeedback,
+      "✓ Link copied! Paste it in your parent group, homeschool chat, or train forum."
+    );
+  });
+
+  els.modalSwitchToolBtn.addEventListener("click", () => {
+    const nextTool = activeTool === "train" ? "bus" : "train";
+    closeUpgradeModal();
+    setActiveTool(nextTool);
+  });
+
+  els.modalPhotoLink.addEventListener("click", closeUpgradeModal);
+  els.modalAffiliateLink.addEventListener("click", closeUpgradeModal);
   els.closeModalBtn.addEventListener("click", closeUpgradeModal);
   els.dismissModalBtn.addEventListener("click", closeUpgradeModal);
-  els.seeTrainsLink.addEventListener("click", closeUpgradeModal);
   els.modal.addEventListener("click", (e) => {
     if (e.target === els.modal) closeUpgradeModal();
   });
@@ -756,16 +1398,17 @@
   // Expose helper for automated verification
   window.__FoldFleetGenerator = {
     getConfig,
+    setTool: setActiveTool,
+    buildShareUrl: () => buildShareUrl(getConfig()),
     generatePdfBlob: () => {
       const config = getConfig();
       const offscreen = document.createElement("canvas");
       offscreen.width = config.paper.exportW;
       offscreen.height = config.paper.exportH;
-      renderActivitySheet(offscreen, config);
+      renderActiveSheet(offscreen, config);
       return canvasToPdfBlob(offscreen, config.paper);
     }
   };
 
   applyQueryParams();
-  updatePreview();
 })();
