@@ -1214,6 +1214,11 @@ h1 {
 }
 
 .holiday {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
   background: #ffda63;
   color: #152638;
   padding: 10px 16px;
@@ -1221,7 +1226,11 @@ h1 {
   font-size: 0.94rem;
   font-weight: 700;
 }
-.holiday a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.holiday strong { font-size: 1.2em; color: #8c1927; }
+.holiday .btn { background: #8c1927; color: white; }
+.holiday .btn:hover { background: #68101b; }
+.holiday-card { margin-bottom: 22px; }
+#kit-checkout { width: 100%; }
 .kit-trust { font-size: 0.9rem; margin: 12px 0; }
 @media (max-width: 1080px) {
   .tool-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1401,7 +1401,7 @@
   }
 
   const OFFERS = {
-    bus: `<a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/mb-build/" target="_blank" rel="noopener noreferrer">
+    bus: `<a class="modal-offer-card" href="https://whop.com/foldfleet/mb-build/" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
             <span class="tier-pill tier-paid">$2.99</span>
             <span class="offer-tag">Draw & Color</span>
@@ -1410,7 +1410,7 @@
           <p>1 full-color + 1 paint-your-own foldable minibus shell, practice fold strip &amp; swappable badges. Instant PDF.</p>
           <span class="offer-cta">Unlock MB Build — $2.99 →</span>
         </a>`,
-    drawing: `<a class="modal-offer-card modal-offer-primary" href="https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/" target="_blank" rel="noopener noreferrer">
+    drawing: `<a class="modal-offer-card" href="https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
             <span class="tier-pill tier-paid">$2.99</span>
             <span class="offer-tag">Most Popular Starter · Only $2.99</span>
@@ -1451,6 +1451,7 @@
         'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. Ready for a full train to stop at your new station?';
       els.modalSwitchToolBtn.textContent = "Switch to Personalized Kids Bus Generator (Zero Scissors) →";
       els.modalOffers.innerHTML = `
+        ${OFFERS.bus}
         ${OFFERS.drawing}
         <a class="modal-offer-card" href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
@@ -1467,7 +1468,7 @@
     } else {
       els.modalTitle.textContent = `${config.childName}'s Activity Page Is Ready to Print!`;
       els.modalSubtitle.innerHTML =
-        'While the printer warms up, turn today\'s coloring page into a real <strong>3D foldable paper minibus</strong> for just $2.99.';
+        "Your free PDF is ready. Try drawing a locomotive next or fold a paper minibus.";
       els.modalSwitchToolBtn.textContent = "Try the Custom Train Station Sign & 1:160 Ruler →";
       els.modalOffers.innerHTML = `
         ${OFFERS.bus}
@@ -1486,10 +1487,6 @@
 
   function openUpgradeModal(config) {
     renderModalOffers(config);
-    const checkout = document.getElementById("kit-checkout");
-    const train = config.tool === "train" || config.tool === "winter";
-    checkout.href = document.getElementById(train ? "holiday-train" : "holiday-bus").href;
-    checkout.textContent = "Whop checkout · " + (train ? "Train Drawing Kit" : "3D Minibus Kit") + " · $2.99 →";
     els.modalShareFeedback.textContent = "";
     els.modal.hidden = false;
     els.modal.setAttribute("aria-hidden", "false");
