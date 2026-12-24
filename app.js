@@ -48,6 +48,17 @@
       starterUrl: "https://whop.com/foldfleet/mb-build/",
       starterBtn: "Get MB Build — $2.99 →"
     },
+    carrier: {
+      eyebrow: "Free · No sign-up · 300 DPI PDF",
+      title: "Mini Carrier Deck & 30 mm Scale Ruler (Free PDF)",
+      lead: "Name your flight deck, print one sheet and fold the jet’s wingtips for parking.",
+      downloadLabel: "Download Free Carrier Deck PDF",
+      previewBadge: "Mini Carrier Deck · Fold-wing Jet",
+      benefits: ["US Letter or A4 · One page", "30 mm vector ruler in the PDF", "Scissors required · No glue"],
+      starterHtml: "Build a <strong>1:1000 ski-jump carrier</strong> next.",
+      starterUrl: "https://whop.com/foldfleet/ski-jump-carrier-open-beta/",
+      starterBtn: "Carrier Open Beta — $0.99 →"
+    },
     schoolbus: {
       eyebrow: "Free · No sign-up · 300 DPI PDF",
       title: "Make your own yellow school bus",
@@ -93,6 +104,7 @@
 
   const els = {
     tabs: Array.from(document.querySelectorAll(".tool-tab")),
+    ship: document.getElementById("ship"),
     rider: document.getElementById("rider"),
     school: document.getElementById("school"),
     passenger: document.getElementById("passenger"),
@@ -154,6 +166,7 @@
     const nameInput = activeTool === "winter" ? els.passenger : schoolBus ? els.rider : els.childName;
     return {
       tool: activeTool,
+      ship: sanitizeText(els.ship.value, "CV-16", 32),
       destination: sanitizeText(els.destination.value, "North Station", 32),
       childName: sanitizeText(nameInput.value, schoolBus ? "Noah" : "Liam", 24),
       stopName: schoolBus ? sanitizeText(els.school.value, "Maple School", 28) : sanitizeText(els.stopName.value, "Sunny Park", 28),
@@ -1232,7 +1245,126 @@
     ctx.restore();
   }
 
-  function renderActiveSheet(canvas, config) {
+  // Millimetres from the top left. Use the same marks for the preview and PDF.
+  function rulerMarks(line) {
+    line(149, 202, 179, 202);
+    for (let i = 0; i <= 30; i++) {
+      line(149 + i, 202, 149 + i, 202 - (i % 10 === 0 ? 6 : i % 5 === 0 ? 4 : 2));
+    }
+  }
+
+  function pdfRuler(paper) {
+    const pt = mm => (mm * 72 / 25.4).toFixed(5);
+    let stream = "q 0.1 0.18 0.26 RG 0.56 w 0 J\n";
+    rulerMarks((x, y, u, v) => {
+      stream += `${pt(x)} ${pt(paper.mmH-y)} m ${pt(u)} ${pt(paper.mmH-v)} l S\n`;
+    });
+    return stream + "Q\n";
+  }
+
+  function renderCarrier(canvas, { paper, ship }, forPdf) {
+    const c = canvas.getContext("2d");
+    const navy = "#172e44", deck = "#425869", white = "#ffffff", gold = "#ffce55";
+    c.save();
+    c.scale(canvas.width / paper.mmW, canvas.height / paper.mmH);
+    const box = (x,y,w,h,color) => {
+      c.fillStyle = color;
+      c.fillRect(x,y,w,h);
+    };
+    function label(text,x,y,size,color=navy,width=60,align="left") {
+      c.font = `bold ${size}px Arial, sans-serif`;
+      c.fillStyle = color;
+      c.textAlign = align;
+      c.fillText(text,x,y,width);
+    }
+    function line(x,y,u,v,color=navy,weight=0.2) {
+      c.strokeStyle = color;
+      c.lineWidth = weight;
+      c.beginPath();
+      c.moveTo(x,y);
+      c.lineTo(u,v);
+      c.stroke();
+    }
+    function shape(points,fill) {
+      c.beginPath();
+      for (const [x,y] of points) c.lineTo(x,y);
+      c.closePath();
+      c.fillStyle = fill;
+      c.fill();
+      c.strokeStyle = navy;
+      c.lineWidth = 0.35;
+      c.stroke();
+    }
+
+    box(0,0,paper.mmW,paper.mmH,white);
+    label("FOLDFLEET   /   NAVAL SERIES                                      01    •    FLIGHT OPS",14,17,3.6,navy,180);
+    label("Mini carrier deck",14,30,10,navy,150);
+    line(14,35,194,35,navy,0.7);
+
+    shape([[15,86],[32,65],[38,42],[110,42],[116,79],[130,96],[130,190],
+      [119,201],[119,241],[31,241],[31,221],[15,205]],deck);
+    // Launch lane, angled recovery strip and arresting cables.
+    for (let y=48; y<232; y+=8) {
+      line(41,y,109,y,"#536b7b",0.18);
+      if (y < 119) line(73,y,73,y+4,gold,0.8);
+    }
+    for (const x of [50,96]) {
+      line(x,46,x,119,white,0.7);
+      line(x,119,x+16,232,white,0.7);
+      for (let y=50; y<114; y+=4) line(x-2,y,x-2,y+2,white,0.45);
+    }
+    for (let y=122; y<230; y+=7) {
+      const x = 73+(y-119)*16/113;
+      line(x,y,x+0.55,y+4,gold,0.8);
+    }
+    for (let y=181; y<207; y+=7) line(56,y,112,y-8,navy,0.85);
+    for (let x=54; x<95; x+=5) box(x,47,2.5,9,white);
+    for (let x=69; x<110; x+=5) box(x,220,2.5,8,white);
+    for (let y=105; y<195; y+=10) {
+      line(20,y,39,y,white,0.35);
+      line(39,y,39,y+3,white,0.35);
+    }
+    box(104,101,21,56,navy);
+    box(106,103,17,52,"#78909c");
+    for (let y=107; y<151; y+=6) box(108,y,13,2,navy);
+    label("01",28,99,8,white,18,"center");
+    label("PARK",28,201,3,gold,18,"center");
+    box(32,135,84,16,navy);
+    label(ship,74,146.5,10,white,78,"center");
+    label(ship,75,238,5,gold,79,"center");
+
+    label("01   /   CUT",140,49,4.3);
+    label("Cut around the deck",140,57,3.6);
+    label("and the jet. Keep the",140,63,3.6);
+    label("wings attached.",140,69,3.6);
+    // Each fold ends at the leading and trailing edge of its wing.
+    shape([[167,78],[171,90],[171,95],[192,107],[192,113],[172,109],
+      [171,115],[178,120],[178,124],[167,121],[156,124],[156,120],
+      [163,115],[162,109],[142,113],[142,107],[163,95],[163,90]],"#d7e6ed");
+    shape([[167,84],[169,91],[167,97],[165,91]],navy);
+    box(166,100,2,17,deck);
+    for (const x of [148,186]) box(x-1,105,2,6,gold);
+    c.setLineDash([1.1,0.85]);
+    for (const x of [155,179]) line(x,99.6,x,110.4,navy,0.45);
+    c.setLineDash([]);
+    label("02   /   FOLD",140,139,4.3);
+    label("Lift both wingtips",140,147,3.6);
+    label("along the dashed lines.",140,153,3.6);
+    label("Park the jet on deck.",140,159,3.6);
+    label("03   /   CHECK",140,179,4.3);
+    label("Print at 100% (Actual Size).",140,187,3.5,navy,54);
+    if (!forPdf) rulerMarks(line);
+    for (let n=0; n<=30; n+=10) label(String(n),149+n,208,3.2,navy,9,"center");
+    label("0 to 30 must measure",140,219,3.6);
+    label("exactly 30 mm.",140,225,3.6);
+    line(14,250,194,250,navy,0.5);
+    label("Mini display mat   /   Adult help recommended for cutting",14,258,3.4,navy,115);
+    label("FOLDFLEET    +    01",194,258,3.4,navy,50,"right");
+    c.restore();
+  }
+
+  function renderActiveSheet(canvas, config, forPdf = false) {
+    if (config.tool === "carrier") return renderCarrier(canvas, config, forPdf);
     if (config.tool === "schoolbus") return renderSchoolBus(canvas, config);
     if (config.tool === "winter") {
       renderWinterSheet(canvas, config);
@@ -1247,7 +1379,7 @@
    * Zero-dependency pure PDF 1.4 generator embedding a 300 DPI JPEG canvas image
    * at exact physical US Letter (612x792 pt) or A4 (595.28x841.89 pt) dimensions.
    */
-  function canvasToPdfBlob(canvas, paper) {
+  function canvasToPdfBlob(canvas, { paper, tool }) {
     const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
     const base64 = dataUrl.split(",")[1];
     const binaryStr = atob(base64);
@@ -1279,7 +1411,7 @@
 
     const pw = paper.ptW.toFixed(2);
     const ph = paper.ptH.toFixed(2);
-    const contentStream = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
+    const contentStream = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n` + (tool === "carrier" ? pdfRuler(paper) : "");
 
     pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
 
@@ -1321,6 +1453,11 @@
   function buildShareUrl(config) {
     const shareUrl = new URL(window.location.href);
     shareUrl.search = "";
+    if (config.tool === "carrier") {
+      shareUrl.search = new URLSearchParams({ tool: "carrier", paper: config.paper.id });
+      shareUrl.hash = new URLSearchParams({ ship: config.ship });
+      return shareUrl.toString();
+    }
     if (config.tool === "schoolbus") {
       shareUrl.search = new URLSearchParams({ tool: config.tool, paper: config.paper.id });
       shareUrl.hash = new URLSearchParams({ name: config.childName, stop: config.stopName });
@@ -1440,6 +1577,17 @@
   };
 
   function renderModalOffers(config) {
+    const carrier = config.tool === "carrier";
+    document.getElementById("carrier-offers").hidden = !carrier;
+    document.getElementById("holiday-offer").hidden = carrier;
+    els.modal.querySelector(".modal-dialog").scrollTop = 0;
+    if (carrier) {
+      els.modalTitle.textContent = "Your flight deck is ready!";
+      els.modalSubtitle.textContent = "Check the 30 mm ruler at Actual Size. Ready for a bigger build? Each Open Beta kit is sold separately.";
+      els.modalSwitchToolBtn.textContent = "Try the train station sign →";
+      els.modalOffers.innerHTML = OFFERS.drawing + OFFERS.bus;
+      return;
+    }
     if (config.tool === "winter") {
       els.modalTitle.textContent = "Winter Break Screen-Free Activity Bundle";
       els.modalSubtitle.textContent = "Your ticket is ready! Fold a bus to the station, draw the engine or build the whole scene. Kits sold separately. Shared links include the name and destination.";
@@ -1508,10 +1656,11 @@
         const offscreen = document.createElement("canvas");
         offscreen.width = config.paper.exportW;
         offscreen.height = config.paper.exportH;
-        renderActiveSheet(offscreen, config);
+        renderActiveSheet(offscreen, config, true);
 
-        const pdfBlob = canvasToPdfBlob(offscreen, config.paper);
-        const filename =
+        const pdfBlob = canvasToPdfBlob(offscreen, config);
+        const filename = config.tool === "carrier"
+          ? `FoldFleet-Carrier-${sanitizeFilenamePart(config.ship)}-${config.paper.id}.pdf` :
           config.tool === "train"
             ? `FoldFleet-Station-Sign-160-Ruler-${sanitizeFilenamePart(config.stationName)}-${config.paper.id}.pdf`
             : `FoldFleet-${config.tool === "winter" ? "Winter-Express-2027" : config.tool === "schoolbus" ? "US-School-Bus" : "One-Sunny-Stop"}-${sanitizeFilenamePart(config.childName)}-${config.paper.id}.pdf`;
@@ -1547,7 +1696,7 @@
 
     const img = document.createElement("img");
     img.src = offscreen.toDataURL("image/png");
-    img.alt =
+    img.alt = config.tool === "carrier" ? `${config.ship} mini carrier deck` :
       config.tool === "train"
         ? `${config.stationName} custom train station sign and 1:160 scale ruler`
         : `${config.childName}'s ${config.tool === "winter" ? "Winter Express ticket" : config.tool === "schoolbus" ? "School Bus activity" : "One Sunny Stop printable activity sheet"}`;
@@ -1568,7 +1717,10 @@
     const qSub = params.get("sub");
     const qPaper = params.get("paper");
 
-    if (qTool === "schoolbus") {
+    if (qTool === "carrier") {
+      const details = new URLSearchParams(window.location.hash.slice(1));
+      els.ship.value = sanitizeText(details.get("ship") || params.get("ship"), "CV-16", 32);
+    } else if (qTool === "schoolbus") {
       const details = new URLSearchParams(window.location.hash.slice(1));
       els.rider.value = sanitizeText(details.get("name") || qName, "Noah", 24);
       els.school.value = sanitizeText(details.get("stop") || qStop, "Maple School", 28);
@@ -1586,7 +1738,7 @@
       });
     }
 
-    if (qTool === "winter" || qTool === "schoolbus") {
+    if (qTool === "carrier" || qTool === "winter" || qTool === "schoolbus") {
       setActiveTool(qTool);
     } else if (qTool === "train" || (qStation && qTool !== "bus")) {
       setActiveTool("train");
@@ -1597,6 +1749,7 @@
 
   // Tab & tool switcher listeners
   els.tabs.forEach((tab) => tab.addEventListener("click", () => setActiveTool(tab.dataset.tool)));
+  els.ship.addEventListener("input", updatePreview);
   els.rider.addEventListener("input", updatePreview);
   els.school.addEventListener("input", updatePreview);
   els.passenger.addEventListener("input", updatePreview);
@@ -1680,8 +1833,8 @@
       const offscreen = document.createElement("canvas");
       offscreen.width = config.paper.exportW;
       offscreen.height = config.paper.exportH;
-      renderActiveSheet(offscreen, config);
-      return canvasToPdfBlob(offscreen, config.paper);
+      renderActiveSheet(offscreen, config, true);
+      return canvasToPdfBlob(offscreen, config);
     }
   };
 

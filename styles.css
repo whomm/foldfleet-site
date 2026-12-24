@@ -188,7 +188,7 @@ a {
 
 .tool-switcher {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   background: var(--surface-tint);
   border: 1px solid var(--border);
@@ -1240,3 +1240,30 @@ h1 {
   .tab-copy strong { font-size: 0.88rem; }
   .tab-copy small { font-size: 0.75rem; }
 }
+
+.fleet { background: #172e44; padding: 36px 0; }
+.fleet h2 { color: white; margin: 0 0 20px; font-size: clamp(1.5rem, 4vw, 2.3rem); }
+.fleet-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+.fleet-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #172e44;
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  border-top: 6px solid #ffce55;
+  text-decoration: none;
+}
+.fleet-grid a:hover, .fleet-grid a:focus-visible { background: #fff6d9; }
+.fleet-grid span { font-weight: 700; font-size: 0.9rem; }
+.fleet-grid strong { font-size: 1.3rem; line-height: 1.25; }
+.fleet-grid b { color: #8c1927; margin-top: auto; font-size: 1.22rem; }
+#carrier-offers a { width: 100%; margin-top: 8px; white-space: normal; }
+@media (max-width: 1080px) {
+  #tab-carrier { grid-column: 1 / -1; justify-content: center; }
+}
+@media (max-width: 740px) {
+  .fleet-grid { grid-template-columns: 1fr; }
+}
+@media print { .holiday { display: none; } }
