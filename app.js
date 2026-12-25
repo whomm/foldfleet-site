@@ -62,13 +62,14 @@
     schoolbus: {
       eyebrow: "Free · No sign-up · 300 DPI PDF",
       title: "Make your own yellow school bus",
-      lead: "Add a name and a school or stop. Color the bus, draw friends in the windows and connect the dots to school.",
+      lead: "Free one-page activity · Zero scissors. Add a name and a school or stop. Color the bus, draw friends in the windows and connect the dots to school.",
       downloadLabel: "Download Free School Bus PDF",
       previewBadge: "US Yellow School Bus · Color & Connect",
       benefits: ["One page · US Letter or A4", "Black & white friendly", "No scissors or glue"],
-      starterHtml: "Next, fold two <strong>3D paper minibuses</strong> for $2.99.",
-      starterUrl: "https://whop.com/foldfleet/mb-build/",
-      starterBtn: "Get MB Build — $2.99 →"
+      starterHtml: "Fold a <strong>US Yellow School Bus 3D paper model</strong> with a folding STOP sign. Two pages · Digital Preview / Open Beta · A4 &amp; US Letter.",
+      starterUrl: "https://weiming74.gumroad.com/l/us-yellow-school-bus-3d-paper-model",
+      starterBtn: "Gumroad · $0.99 →",
+      alternateUrl: "https://whop.com/foldfleet/us-yellow-school-bus-3d-paper-model/"
     },
     winter: {
       eyebrow: "Christmas Eve · Winter Break · New Year 2027",
@@ -1517,7 +1518,21 @@
     els.previewModeBadge.textContent = meta.previewBadge;
 
     els.heroBenefits.innerHTML = meta.benefits.map((b) => `<li>${b}</li>`).join("");
+    const school = activeTool === "schoolbus";
+    document.getElementById("holiday-promo").hidden = school;
+    document.getElementById("school-promo").hidden = !school;
+    document.getElementById("minibus-kits").hidden = school;
+    document.querySelector('a[href="#minibus-kits"]').hidden = school;
+    document.querySelectorAll("[data-minibus]").forEach(link => {
+      link.hidden = school;
+      if (school) link.removeAttribute("href");
+      else link.href = TOOL_META.bus.starterUrl;
+    });
+    els.modalOffers.replaceChildren();
     els.starterStripText.innerHTML = meta.starterHtml;
+    if (meta.alternateUrl) {
+      els.starterStripText.insertAdjacentHTML("beforeend", ` <a class="alternate" href="${meta.alternateUrl}">Whop · $0.99</a>`);
+    }
     els.starterStripCta.href = meta.starterUrl;
     els.starterStripCta.textContent = meta.starterBtn;
 
@@ -1579,7 +1594,24 @@
   function renderModalOffers(config) {
     const carrier = config.tool === "carrier";
     document.getElementById("carrier-offers").hidden = !carrier;
-    document.getElementById("holiday-offer").hidden = carrier;
+    const school = config.tool === "schoolbus";
+    document.getElementById("holiday-offer").hidden = carrier || school;
+    els.modal.querySelector(".modal-viral-strip").hidden = school;
+    els.modalSwitchToolBtn.hidden = school;
+    if (school) {
+      const meta = TOOL_META.schoolbus;
+      els.modalTitle.textContent = "Your free school bus activity is ready!";
+      els.modalSubtitle.textContent = "One page to color and connect the dots. No scissors needed.";
+      els.modalOffers.innerHTML = `
+        <a class="modal-offer-card" href="${meta.starterUrl}">
+          <h3>Build the 3D bus · $0.99</h3>
+          <p>${meta.starterHtml}</p>
+          <span class="offer-cta">${meta.starterBtn}</span>
+        </a>
+        <a class="alternate" href="${meta.alternateUrl}">Get the same model on Whop · $0.99</a>`;
+      els.modal.querySelector(".modal-dialog").scrollTop = 0;
+      return;
+    }
     els.modal.querySelector(".modal-dialog").scrollTop = 0;
     if (carrier) {
       els.modalTitle.textContent = "Your flight deck is ready!";
