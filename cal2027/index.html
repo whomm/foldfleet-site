@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Q1 Desk Cube · FoldFleet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#173a3b;font:16px/1.4 Lato,sans-serif}
+main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:6%;max-width:1120px;margin:auto;padding:32px}
+header{display:flex;align-items:center;gap:10px;letter-spacing:3px;font-size:14px}
+h1{font-size:46px;letter-spacing:-2px;line-height:1.08;margin:28px 0 8px}
+p{color:#526767;margin:6px 0 18px}
+label{display:block;font-size:14px;margin-top:16px}
+input,select,button{display:block;width:100%;border:1px solid #bbc7c2;background:white;font:16px Lato,sans-serif;color:inherit;padding:12px;border-radius:9px;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{cursor:pointer;background:#183d3e;color:white;border:0;padding:15px 0}
+button+button{background:#d9e6df;color:#183d3e}
+button:hover{filter:brightness(.9)}
+button:disabled{opacity:.55}
+.actions{margin:18px 0 10px}
+small{display:block;font-size:13px;color:#456060}
+a{color:#944026;text-underline-offset:3px}
+aside{margin-top:20px;border-top:1px solid #c7cec6;padding-top:16px}
+figure{margin:0;background:#e1e7de;border-radius:22px;padding:18px 20px 24px;align-self:start}
+figcaption{display:flex;justify-content:space-between;margin-bottom:14px;font-size:14px}
+canvas{width:100%;max-width:450px;display:block;margin:auto;box-shadow:0 6px 16px #173a3b25}
+footer{margin-top:16px;font-size:13px}
+@media(max-width:800px){main{display:block;padding:20px;max-width:540px}figure{margin-top:20px;padding:14px}h1{font-size:38px;margin-top:16px}}
+@media print{body{background:white}section,center,figcaption{display:none}main,figure{display:block;margin:0;padding:0;max-width:none;background:white}canvas{max-width:none;box-shadow:none}}
+</style>
+<style id="sheet"></style>
+<main>
+<section>
+<header><svg width="33" height="36" viewBox="0 0 32 36" aria-hidden="true"><path fill="#b44e32" d="M16 0L31 8 16 16 1 8Z"/><path fill="#193f40" d="M0 10L15 18V36L0 27Z"/><path fill="#759c91" d="M17 18L32 10V27L17 36Z"/></svg> FOLDFLEET</header>
+<h1>2027 Desk Cube</h1>
+<p>January to March on one sheet. Cut, fold and glue a 52 mm calendar for your desk.</p>
+<label>Desk Label / Name<input id="name" maxlength="26" value="2027 Q1 DESK CUBE" autocomplete="off" spellcheck="false"></label>
+<div class="row">
+<label>Paper Size<select id="paper"><option>A4</option><option>US Letter</option></select></label>
+<label>Week Start<select id="week"><option>Mon</option><option>Sun</option></select></label>
+</div>
+<label>Theme<select id="theme"><option>Nordic Terracotta</option><option>Midnight Navy</option><option>Ink-Saver Line-Art</option></select></label>
+<div class="row actions">
+<button id="pdf" disabled>Download PDF</button><button id="png" disabled>PNG · 300 DPI</button>
+</div>
+<small id="status" role="status">Preparing your sheet…</small>
+<aside>Print at 100% (actual size). Check both rulers before cutting. Fold along dashes and glue each numbered tab inside its matching edge. Ask an adult for help with scissors.</aside>
+<aside>Ready-made Q1 cube · <a href="https://weiming74.gumroad.com/l/free-2027-q1-desk-cube">Gumroad $0+</a> or <a href="https://whop.com/foldfleet/free-2027-q1-desk-cube/">Whop $0</a></aside>
+<footer>Personal use only. No resale or redistribution.<br>Created locally. Your label stays on this device.<br><a href="OFL.txt">Lato font license</a></footer>
+</section>
+<figure><figcaption>Digital Preview <span id="size"></span></figcaption>
+<canvas aria-label="Printable cube net with January, February and March 2027 calendars"></canvas>
+<center style="margin-top:18px"><a id="store" rel="noreferrer" target="_blank">12-month dodecahedron · 3 themes · Gumroad $0.99 →</a><br><a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">Whop $0.99</a></center>
+</figure>
+</main>
+<script src="data.js"></script><script src="cube.js"></script>
+</html>

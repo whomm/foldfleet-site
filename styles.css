@@ -1267,3 +1267,23 @@ h1 {
   .fleet-grid { grid-template-columns: 1fr; }
 }
 @media print { .holiday { display: none; } }
+
+.calendar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 16px;
+  padding: 18px 24px;
+  background: #183d3e;
+  color: white;
+  border-radius: var(--radius-md);
+}
+.calendar h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.calendar strong { display: block; }
+.calendar a { display: inline-block; padding: 7px 0; color: white; text-decoration: underline; text-underline-offset: 3px; }
+.calendar a:first-of-type { color: #ffda80; font-weight: 700; margin-right: 14px; }
+@media (max-width: 600px) {
+  .calendar { padding: 16px; font-size: 15px; gap: 6px; flex-direction: column; }
+}
+@media print { .calendar { display: none; } }
