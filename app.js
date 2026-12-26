@@ -67,7 +67,8 @@
       previewBadge: "US Yellow School Bus · Color & Connect",
       benefits: ["One page · US Letter or A4", "Black & white friendly", "No scissors or glue"],
       starterHtml: "Fold a <strong>US Yellow School Bus 3D paper model</strong> with a folding STOP sign. Two pages · Digital Preview / Open Beta · A4 &amp; US Letter.",
-      starterUrl: "https://weiming74.gumroad.com/l/us-yellow-school-bus-3d-paper-model",
+      detailUrl: "https://weiming74.gumroad.com/l/us-yellow-school-bus-3d-paper-model",
+      starterUrl: "https://weiming74.gumroad.com/l/us-yellow-school-bus-3d-paper-model?wanted=true",
       starterBtn: "Gumroad · $0.99 →",
       alternateUrl: "https://whop.com/foldfleet/us-yellow-school-bus-3d-paper-model/"
     },
@@ -1530,6 +1531,9 @@
     });
     els.modalOffers.replaceChildren();
     els.starterStripText.innerHTML = meta.starterHtml;
+    if (meta.detailUrl) {
+      els.starterStripText.insertAdjacentHTML("beforeend", ` <a class="alternate" href="${meta.detailUrl}">Details</a> `);
+    }
     if (meta.alternateUrl) {
       els.starterStripText.insertAdjacentHTML("beforeend", ` <a class="alternate" href="${meta.alternateUrl}">Whop · $0.99</a>`);
     }
@@ -1608,6 +1612,7 @@
           <p>${meta.starterHtml}</p>
           <span class="offer-cta">${meta.starterBtn}</span>
         </a>
+        <a class="alternate" href="${meta.detailUrl}">Model details</a>
         <a class="alternate" href="${meta.alternateUrl}">Get the same model on Whop · $0.99</a>`;
       els.modal.querySelector(".modal-dialog").scrollTop = 0;
       return;

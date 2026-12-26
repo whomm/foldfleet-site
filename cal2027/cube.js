@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id)
 const canvas = document.createElement('canvas')
 const preview = document.querySelector('canvas')
 const store = $('store')
-store.href = 'https://weiming74.gumroad.com/l/2027-3d-desk-calendar'
+const productUrl = 'https://weiming74.gumroad.com/l/2027-3d-desk-calendar'
 const pt = 72 / 25.4
 const num = x => +x.toFixed(5)
 const rgb = hex => hex.slice(1).match(/../g).map(c => num(parseInt(c,16)/255)).join(' ')
@@ -141,7 +141,7 @@ function pdfBlob({w,h,content}) {
   obj('/Type /FontDescriptor /FontName /Lato-Bold /Flags 32 /FontBBox [-600 -300 1600 1200] /ItalicAngle 0 /Ascent 987 /Descent -213 /CapHeight 723 /StemV 120 /FontFile2 6 0 R')
   obj('/Length1 '+fontBytes.length,fontBytes)
   obj('',content)
-  obj('/Type /Annot /Subtype /Link /Rect [40 34 '+(w*pt-40)+' 51] /Border [0 0 0] /A << /S /URI /URI ('+store.href.replaceAll('(','%28').replaceAll(')','%29')+') >>')
+  obj('/Type /Annot /Subtype /Link /Rect [40 34 '+(w*pt-40)+' 51] /Border [0 0 0] /A << /S /URI /URI ('+productUrl.replaceAll('(','%28').replaceAll(')','%29')+') >>')
   const start=bytes
   add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n')
   offsets.slice(1).forEach(n=>add(String(n).padStart(10,'0')+' 00000 n \n'))

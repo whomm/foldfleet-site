@@ -1293,7 +1293,7 @@ h1 {
 .modal-offers:has(.alternate) { grid-template-columns: 1fr; }
 .video-links {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding-block: 16px;
   text-align: center;
@@ -1314,10 +1314,18 @@ h1 {
   border-radius: var(--radius-sm);
 }
 .video-links b { color: #ffda63; }
-.video-links a:last-child { background: var(--teal); }
+.video-links > a:last-child { background: var(--teal); }
 .video-links a:hover { text-decoration: underline; }
 @media (max-width: 850px) {
   .video-links { grid-template-columns: 1fr 1fr; }
-  .video-links a:last-child { grid-column: 1 / -1; }
 }
 #generator { scroll-margin-top: 80px; }
+
+.video-links .product { display: grid; grid-template-rows: 1fr auto; }
+.video-links .details {
+  background: transparent;
+  color: var(--ink);
+  min-height: 36px;
+  text-decoration: underline;
+}
+.video-links > a:last-child { align-self: start; }
