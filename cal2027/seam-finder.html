@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Calendar Seam Finder · Q1 Cube &amp; Dodecahedron | FoldFleet</title>
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://whomm.github.io/foldfleet-site/cal2027/seam-finder.html">
+<meta name="description" content="Match all 27 numbered seams across the FoldFleet 2027 desk cube and full-year dodecahedron. Follow the free illustrated assembly guide on your phone.">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:960px;padding:24px;background:#faf5e9;color:#123f39;font:16px/1.45 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,small{font-weight:750;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+h1{font: bold clamp(34px,5vw,54px) Georgia,serif;margin:12px 0}
+p{margin:8px 0 16px}
+button,select{color:inherit;font:inherit;font-weight:650;padding:9px 12px;border:1px solid #abbeb5;background:white;border-radius:10px;min-width:44px;cursor:pointer}
+button:hover,select:hover{border-color:#123f39}
+button[aria-pressed=true],#next{background:#123f39;color:white}
+button:disabled{opacity:.45;cursor:default}
+section{border-top:1px solid #c3cdc3;padding-top:14px}
+#pairs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px}
+#pairs button{padding:8px 5px}
+article{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{background:#fff;border-radius:16px;margin:0;padding:14px;text-align:center;color:#aa3b1d}
+figure+figure{color:#006d72}
+strong{display:block;font-size:20px}
+svg{display:block;width:100%;height:min(36vh,320px);margin-top:8px}
+nav{margin:16px 0}
+footer{font-size:13px;border-top:1px solid #c3cdc3;padding-top:14px}
+@media(max-width:560px){
+body{padding:14px;font-size:14px}
+article{gap:6px}
+figure{padding:10px 2px}
+svg{height:45vw}
+strong{font-size:16px}
+small{letter-spacing:.04em}
+}
+a{color:inherit;text-underline-offset:3px}
+.links{font-size:14px;margin-bottom:20px}
+.offer{background:#e4ede6;padding:16px;border-radius:14px;margin:18px 0}
+.offer a{display:inline-block;border:1px solid #123f39;border-radius:10px;text-decoration:none;padding:11px 15px;margin:8px 6px 0 0;font-weight:650}
+.offer a:first-of-type{background:#123f39;color:white}
+#pairs button{min-height:44px}
+label{display:grid;gap:3px;font-weight:650}
+@media(max-width:560px){.links{font-size:13px;gap:6px;margin-bottom:14px}select{font-size:16px;padding:9px 6px}.controls{margin-bottom:12px}}
+</style>
+<div class="row links"><a href="./">← Back to Free 2027 Q1 Cube Generator</a><a href="../">FoldFleet Home</a></div>
+<header>FoldFleet &nbsp; / &nbsp; Calendar 2027 <span>Digital guide</span></header>
+<h1>Seam Finder</h1>
+<div class="row controls">
+<label>Calendar<select id="model" aria-label="Calendar model"><option>Q1 cube</option><option>Full year</option></select></label>
+<label>Paper<select id="paper"><option>A4</option><option>US Letter</option></select></label>
+<span id="summary"></span></div>
+<p>Print at 100% on <span id="format"></span>. Check the 50 mm line. Cut solid lines, keep the tabs and fold dashed lines away from you, print facing up.</p>
+<noscript>Enable JavaScript to see the matching seams.</noscript>
+<section>
+<div class="row"><b>Pick the number on your tab</b><span id="stage"></span></div>
+<div id="pairs"></div>
+<article aria-live="polite"></article>
+<nav><button id="back">← Back</button><b id="step"></b><button id="next">Next →</button></nav>
+<p>Dry-fit first. Glue the printed side of the orange tab and tuck it behind the teal edge with the same number. Hold until set.</p>
+</section>
+<aside class="offer">
+<b>$0.99 · Full 12-Month 3-Theme Pack (A4 &amp; US Letter) · Digital Preview</b><br>
+<a href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar">Get it on Gumroad →</a>
+<a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">View on Whop</a>
+</aside>
+<footer>Adults should supervise children and handle scissors. Keep scraps away from small children.<br>
+Original FoldFleet guide • Personal household use only. No redistribution, resale or commercial use. Diagrams are not to scale. This design has not been test-built.</footer>
+<script>
+const maps = [{"pages":[{"faces":[["Jan",0,0],["Feb",-52,0],["Mar",52,0],["2027",0,-52],["Goals",0,52],["QR",0,104]],"lines":[[[-26.0,-26.0],[26.0,-26.0],true],[[26.0,-26.0],[26.0,26.0],true],[[26.0,26.0],[-26.0,26.0],true],[[-26.0,26.0],[-26.0,-26.0],true],[[-78.0,-26.0],[-26.0,-26.0],true],[[-78.0,-26.0],[-69.0,-31.0],false],[[-69.0,-31.0],[-35.0,-31.0],false],[[-35.0,-31.0],[-26.0,-26.0],false],[[-26.0,-26.0],[-26.0,-78.0],false],[[-26.0,26.0],[-78.0,26.0],true],[[-26.0,26.0],[-35.0,31.0],false],[[-35.0,31.0],[-69.0,31.0],false],[[-69.0,31.0],[-78.0,26.0],false],[[-26.0,78.0],[-26.0,26.0],false],[[-78.0,26.0],[-78.0,-26.0],true],[[-78.0,26.0],[-83.0,17.0],false],[[-83.0,17.0],[-83.0,-17.0],false],[[-83.0,-17.0],[-78.0,-26.0],false],[[-26.0,130.0],[-26.0,78.0],false],[[26.0,-26.0],[78.0,-26.0],true],[[26.0,-26.0],[35.0,-31.0],false],[[35.0,-31.0],[69.0,-31.0],false],[[69.0,-31.0],[78.0,-26.0],false],[[26.0,-78.0],[26.0,-26.0],false],[[78.0,-26.0],[78.0,26.0],true],[[78.0,-26.0],[83.0,-17.0],false],[[83.0,-17.0],[83.0,17.0],false],[[83.0,17.0],[78.0,26.0],false],[[26.0,78.0],[26.0,130.0],false],[[78.0,26.0],[26.0,26.0],true],[[78.0,26.0],[69.0,31.0],false],[[69.0,31.0],[35.0,31.0],false],[[35.0,31.0],[26.0,26.0],false],[[26.0,26.0],[26.0,78.0],false],[[-26.0,-78.0],[26.0,-78.0],true],[[-26.0,-78.0],[-17.0,-83.0],false],[[-17.0,-83.0],[17.0,-83.0],false],[[17.0,-83.0],[26.0,-78.0],false],[[26.0,130.0],[-26.0,130.0],false],[[26.0,78.0],[-26.0,78.0],true]]}],"groups":[[{"number":1,"ends":[{"page":0,"face":"Feb","a":[-78.0,-26.0],"b":[-26.0,-26.0]},{"page":0,"face":"2027","a":[-26.0,-26.0],"b":[-26.0,-78.0]}]},{"number":2,"ends":[{"page":0,"face":"Feb","a":[-26.0,26.0],"b":[-78.0,26.0]},{"page":0,"face":"Goals","a":[-26.0,78.0],"b":[-26.0,26.0]}]},{"number":4,"ends":[{"page":0,"face":"Mar","a":[26.0,-26.0],"b":[78.0,-26.0]},{"page":0,"face":"2027","a":[26.0,-78.0],"b":[26.0,-26.0]}]},{"number":6,"ends":[{"page":0,"face":"Mar","a":[78.0,26.0],"b":[26.0,26.0]},{"page":0,"face":"Goals","a":[26.0,26.0],"b":[26.0,78.0]}]}],[{"number":3,"ends":[{"page":0,"face":"Feb","a":[-78.0,26.0],"b":[-78.0,-26.0]},{"page":0,"face":"QR","a":[-26.0,130.0],"b":[-26.0,78.0]}]},{"number":5,"ends":[{"page":0,"face":"Mar","a":[78.0,-26.0],"b":[78.0,26.0]},{"page":0,"face":"QR","a":[26.0,78.0],"b":[26.0,130.0]}]},{"number":7,"ends":[{"page":0,"face":"2027","a":[-26.0,-78.0],"b":[26.0,-78.0]},{"page":0,"face":"QR","a":[26.0,130.0],"b":[-26.0,130.0]}]}]]},{"pages":[{"faces":[["Jan",0.0,0.0],["Feb",0.0,56.631],["Mar",-53.859,17.5],["Apr",-33.287,-45.816],["May",33.287,-45.816],["Jun",53.859,17.5]],"lines":[[[0.0,-35.0],[33.287,-10.816],true],[[33.287,-10.816],[20.572,28.316],true],[[20.572,28.316],[-20.572,28.316],true],[[-20.572,28.316],[-33.287,-10.816],true],[[-33.287,-10.816],[0.0,-35.0],true],[[0.0,91.631],[-33.287,67.447],true],[[0.0,91.631],[-10.22,90.386],false],[[-10.22,90.386],[-28.945,76.782],false],[[-28.945,76.782],[-33.287,67.447],false],[[-33.287,67.447],[-20.572,28.316],true],[[-33.287,67.447],[-35.261,57.342],false],[[-35.261,57.342],[-28.109,35.33],false],[[-28.109,35.33],[-20.572,28.316],false],[[-20.572,28.316],[-53.859,52.5],false],[[20.572,28.316],[33.287,67.447],true],[[20.572,28.316],[28.109,35.33],false],[[28.109,35.33],[35.261,57.342],false],[[35.261,57.342],[33.287,67.447],false],[[53.859,52.5],[20.572,28.316],false],[[33.287,67.447],[0.0,91.631],true],[[33.287,67.447],[28.945,76.782],false],[[28.945,76.782],[10.22,90.386],false],[[10.22,90.386],[0.0,91.631],false],[[-87.146,28.316],[-74.432,-10.816],true],[[-87.146,28.316],[-89.121,18.211],false],[[-89.121,18.211],[-81.968,-3.801],false],[[-81.968,-3.801],[-74.432,-10.816],false],[[-74.432,-10.816],[-33.287,-10.816],true],[[-74.432,-10.816],[-65.432,-15.816],false],[[-65.432,-15.816],[-42.287,-15.816],false],[[-42.287,-15.816],[-33.287,-10.816],false],[[-33.287,-10.816],[-66.574,-35.0],false],[[-53.859,52.5],[-87.146,28.316],true],[[-53.859,52.5],[-64.08,51.255],false],[[-64.08,51.255],[-82.804,37.651],false],[[-82.804,37.651],[-87.146,28.316],false],[[-53.859,-74.131],[-12.714,-74.131],true],[[-53.859,-74.131],[-44.859,-79.131],false],[[-44.859,-79.131],[-21.714,-79.131],false],[[-21.714,-79.131],[-12.714,-74.131],false],[[-12.714,-74.131],[-0.0,-35.0],true],[[-12.714,-74.131],[-5.178,-67.117],false],[[-5.178,-67.117],[1.974,-45.105],false],[[1.974,-45.105],[-0.0,-35.0],false],[[0.0,-35.0],[12.714,-74.131],false],[[-66.574,-35.0],[-53.859,-74.131],true],[[-66.574,-35.0],[-68.548,-45.105],false],[[-68.548,-45.105],[-61.396,-67.117],false],[[-61.396,-67.117],[-53.859,-74.131],false],[[53.859,-74.131],[66.574,-35.0],true],[[53.859,-74.131],[61.396,-67.117],false],[[61.396,-67.117],[68.548,-45.105],false],[[68.548,-45.105],[66.574,-35.0],false],[[66.574,-35.0],[33.287,-10.816],true],[[66.574,-35.0],[62.232,-25.665],false],[[62.232,-25.665],[43.507,-12.061],false],[[43.507,-12.061],[33.287,-10.816],false],[[33.287,-10.816],[74.432,-10.816],false],[[12.714,-74.131],[53.859,-74.131],true],[[12.714,-74.131],[21.714,-79.131],false],[[21.714,-79.131],[44.859,-79.131],false],[[44.859,-79.131],[53.859,-74.131],false],[[87.146,28.316],[53.859,52.5],true],[[87.146,28.316],[82.804,37.651],false],[[82.804,37.651],[64.08,51.255],false],[[64.08,51.255],[53.859,52.5],false],[[74.432,-10.816],[87.146,28.316],true],[[74.432,-10.816],[81.968,-3.801],false],[[81.968,-3.801],[89.121,18.211],false],[[89.121,18.211],[87.146,28.316],false]]},{"faces":[["Jul",0.0,0.0],["Aug",0.0,56.631],["Sep",53.859,17.5],["Oct",33.287,-45.816],["Nov",-33.287,-45.816],["Dec",-53.859,17.5]],"lines":[[[-53.859,-74.131],[-12.714,-74.131],false],[[12.714,-74.131],[53.859,-74.131],false],[[-87.146,28.316],[-74.432,-10.816],false],[[-66.574,-35.0],[-53.859,-74.131],false],[[0.0,91.631],[-33.287,67.447],false],[[-53.859,52.5],[-87.146,28.316],false],[[87.146,28.316],[53.859,52.5],false],[[33.287,67.447],[0.0,91.631],false],[[53.859,-74.131],[66.574,-35.0],false],[[74.432,-10.816],[87.146,28.316],false],[[0.0,-35.0],[33.287,-10.816],true],[[33.287,-10.816],[20.572,28.316],true],[[20.572,28.316],[-20.572,28.316],true],[[-20.572,28.316],[-33.287,-10.816],true],[[-33.287,-10.816],[0.0,-35.0],true],[[-33.287,67.447],[-20.572,28.316],true],[[-33.287,67.447],[-35.261,57.342],false],[[-35.261,57.342],[-28.109,35.33],false],[[-28.109,35.33],[-20.572,28.316],false],[[-20.572,28.316],[-53.859,52.5],false],[[20.572,28.316],[33.287,67.447],true],[[20.572,28.316],[28.109,35.33],false],[[28.109,35.33],[35.261,57.342],false],[[35.261,57.342],[33.287,67.447],false],[[53.859,52.5],[20.572,28.316],false],[[33.287,-10.816],[74.432,-10.816],true],[[33.287,-10.816],[42.287,-15.816],false],[[42.287,-15.816],[65.432,-15.816],false],[[65.432,-15.816],[74.432,-10.816],false],[[66.574,-35.0],[33.287,-10.816],false],[[0.0,-35.0],[12.714,-74.131],true],[[0.0,-35.0],[-1.974,-45.105],false],[[-1.974,-45.105],[5.178,-67.117],false],[[5.178,-67.117],[12.714,-74.131],false],[[-12.714,-74.131],[0.0,-35.0],false],[[-33.287,-10.816],[-66.574,-35.0],true],[[-33.287,-10.816],[-43.507,-12.061],false],[[-43.507,-12.061],[-62.232,-25.665],false],[[-62.232,-25.665],[-66.574,-35.0],false],[[-74.432,-10.816],[-33.287,-10.816],false]]}],"groups":[[{"number":2,"ends":[{"page":0,"face":"Feb","a":[-33.287,67.447],"b":[-20.572,28.316]},{"page":0,"face":"Mar","a":[-20.572,28.316],"b":[-53.859,52.5]}]},{"number":3,"ends":[{"page":0,"face":"Feb","a":[20.572,28.316],"b":[33.287,67.447]},{"page":0,"face":"Jun","a":[53.859,52.5],"b":[20.572,28.316]}]},{"number":6,"ends":[{"page":0,"face":"Mar","a":[-74.432,-10.816],"b":[-33.287,-10.816]},{"page":0,"face":"Apr","a":[-33.287,-10.816],"b":[-66.574,-35.0]}]},{"number":9,"ends":[{"page":0,"face":"Apr","a":[-12.714,-74.131],"b":[-0.0,-35.0]},{"page":0,"face":"May","a":[0.0,-35.0],"b":[12.714,-74.131]}]},{"number":12,"ends":[{"page":0,"face":"May","a":[66.574,-35.0],"b":[33.287,-10.816]},{"page":0,"face":"Jun","a":[33.287,-10.816],"b":[74.432,-10.816]}]}],[{"number":16,"ends":[{"page":1,"face":"Aug","a":[-33.287,67.447],"b":[-20.572,28.316]},{"page":1,"face":"Dec","a":[-20.572,28.316],"b":[-53.859,52.5]}]},{"number":17,"ends":[{"page":1,"face":"Aug","a":[20.572,28.316],"b":[33.287,67.447]},{"page":1,"face":"Sep","a":[53.859,52.5],"b":[20.572,28.316]}]},{"number":18,"ends":[{"page":1,"face":"Sep","a":[33.287,-10.816],"b":[74.432,-10.816]},{"page":1,"face":"Oct","a":[66.574,-35.0],"b":[33.287,-10.816]}]},{"number":19,"ends":[{"page":1,"face":"Oct","a":[0.0,-35.0],"b":[12.714,-74.131]},{"page":1,"face":"Nov","a":[-12.714,-74.131],"b":[0.0,-35.0]}]},{"number":20,"ends":[{"page":1,"face":"Nov","a":[-33.287,-10.816],"b":[-66.574,-35.0]},{"page":1,"face":"Dec","a":[-74.432,-10.816],"b":[-33.287,-10.816]}]}],[{"number":1,"ends":[{"page":0,"face":"Feb","a":[0.0,91.631],"b":[-33.287,67.447]},{"page":1,"face":"Nov","a":[-53.859,-74.131],"b":[-12.714,-74.131]}]},{"number":4,"ends":[{"page":0,"face":"Feb","a":[33.287,67.447],"b":[0.0,91.631]},{"page":1,"face":"Oct","a":[12.714,-74.131],"b":[53.859,-74.131]}]},{"number":5,"ends":[{"page":0,"face":"Mar","a":[-87.146,28.316],"b":[-74.432,-10.816]},{"page":1,"face":"Dec","a":[-87.146,28.316],"b":[-74.432,-10.816]}]},{"number":7,"ends":[{"page":0,"face":"Mar","a":[-53.859,52.5],"b":[-87.146,28.316]},{"page":1,"face":"Nov","a":[-66.574,-35.0],"b":[-53.859,-74.131]}]},{"number":8,"ends":[{"page":0,"face":"Apr","a":[-53.859,-74.131],"b":[-12.714,-74.131]},{"page":1,"face":"Aug","a":[0.0,91.631],"b":[-33.287,67.447]}]},{"number":10,"ends":[{"page":0,"face":"Apr","a":[-66.574,-35.0],"b":[-53.859,-74.131]},{"page":1,"face":"Dec","a":[-53.859,52.5],"b":[-87.146,28.316]}]},{"number":11,"ends":[{"page":0,"face":"May","a":[53.859,-74.131],"b":[66.574,-35.0]},{"page":1,"face":"Sep","a":[87.146,28.316],"b":[53.859,52.5]}]},{"number":13,"ends":[{"page":0,"face":"May","a":[12.714,-74.131],"b":[53.859,-74.131]},{"page":1,"face":"Aug","a":[33.287,67.447],"b":[0.0,91.631]}]},{"number":14,"ends":[{"page":0,"face":"Jun","a":[87.146,28.316],"b":[53.859,52.5]},{"page":1,"face":"Oct","a":[53.859,-74.131],"b":[66.574,-35.0]}]},{"number":15,"ends":[{"page":0,"face":"Jun","a":[74.432,-10.816],"b":[87.146,28.316]},{"page":1,"face":"Sep","a":[74.432,-10.816],"b":[87.146,28.316]}]}]]}];
+const get = selector => document.querySelector(selector);
+const model = get('#model');
+const stages = [['Shape the cube','Close the QR face'],['Shape bowl 1','Shape bowl 2','Join the rims']];
+let index = 0;
+
+function diagram(end, side, number, map) {
+  const {page, face, a, b} = end;
+  const {lines, faces} = map.pages[page];
+  const view = map.pages.length === 1 ? '-96 -95 192 242' : '-105 -105 210 210';
+  const line = ([x,y],[u,v]) => `x1="${x}" y1="${y}" x2="${u}" y2="${v}"`;
+  const net = lines.map(([p,q,fold]) =>
+    `<line ${line(p,q)} stroke-dasharray="${fold?'3 2':'none'}"/>`).join('');
+  const names = faces.map(([name,x,y]) =>
+    `<text x="${x}" y="${y+4}" fill="${name===face?'currentColor':'#52615d'}">${name}</text>`).join('');
+  const x = (a[0]+b[0])/2, y = (a[1]+b[1])/2;
+  return `<figure><small>Sheet ${page+1} · ${face}</small>
+    <strong>${side?'Edge':'Tab'} ${number}</strong>
+    <svg viewBox="${view}" role="img" aria-label="${face} ${side?'edge':'tab'} ${number}">
+    <g stroke="#79918c" stroke-width="1.2">${net}</g>
+    <g font-size="13" font-weight="700" text-anchor="middle">${names}
+    <line ${line(a,b)} stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y}" r="11" fill="currentColor"/>
+    <text x="${x}" y="${y+4.5}" fill="white">${number}</text></g></svg></figure>`;
+}
+
+function show(i) {
+  const map = maps[model.selectedIndex];
+  const order = map.groups.flat();
+  index = i;
+  const {number, ends} = order[i];
+  const phase = map.groups.findIndex(group => group.includes(order[i]));
+  get('#stage').textContent = stages[model.selectedIndex][phase];
+  get('#step').textContent = `Step ${i+1} of ${order.length}`;
+  get('#back').disabled = i === 0;
+  get('#next').textContent = i === order.length-1 ? 'Restart' : 'Next →';
+  get('#pairs').querySelectorAll('button').forEach(button =>
+    button.setAttribute('aria-pressed', Number(button.textContent) === number));
+  get('article').innerHTML = ends.map((end,side) => diagram(end,side,number,map)).join('');
+}
+
+function start() {
+  const order = maps[model.selectedIndex].groups.flat();
+  get('#summary').textContent = model.selectedIndex ? '20 seams · 2 sheets · All themes' : '7 seams · 1 sheet';
+  get('#pairs').replaceChildren(...order.map((_,i) => {
+    const button = document.createElement('button');
+    button.textContent = i+1;
+    button.onclick = () => show(order.findIndex(pair => pair.number === i+1));
+    return button;
+  }));
+  get('#next').onclick = () => show((index+1)%order.length);
+  show(0);
+}
+get('#back').onclick = () => show(index-1);
+function updatePaper() {
+  get('#format').textContent = get('#paper').value === 'A4' ? 'A4 (210 × 297 mm)' : 'US Letter (8.5 × 11 in)';
+}
+get('#paper').onchange = updatePaper;
+updatePaper();
+model.selectedIndex = location.hash === '#full' ? 1 : 0;
+model.onchange = start;
+start();
+</script>
+</html>

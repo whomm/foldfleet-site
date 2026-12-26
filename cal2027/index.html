@@ -29,6 +29,7 @@ canvas{width:100%;max-width:450px;display:block;margin:auto;box-shadow:0 6px 16p
 footer{margin-top:16px;font-size:13px}
 @media(max-width:800px){main{display:block;padding:20px;max-width:540px}figure{margin-top:20px;padding:14px}h1{font-size:38px;margin-top:16px}}
 @media print{body{background:white}section,center,figcaption{display:none}main,figure{display:block;margin:0;padding:0;max-width:none;background:white}canvas{max-width:none;box-shadow:none}}
+a.finder{display:block;padding:12px;margin-top:12px;border-radius:9px;background:#183d3e;color:white;font-weight:bold;text-align:center}
 </style>
 <style id="sheet"></style>
 <main>
@@ -46,13 +47,14 @@ footer{margin-top:16px;font-size:13px}
 <button id="pdf" disabled>Download PDF</button><button id="png" disabled>PNG · 300 DPI</button>
 </div>
 <small id="status" role="status">Preparing your sheet…</small>
-<aside>Print at 100% (actual size). Check both rulers before cutting. Fold along dashes and glue each numbered tab inside its matching edge. Ask an adult for help with scissors.</aside>
+<aside>Print at 100% (actual size). Check both rulers before cutting. Fold along dashes and glue each numbered tab inside its matching edge. Ask an adult for help with scissors.<br><a href="./seam-finder.html">Match the 7 cube seams on your phone →</a></aside>
 <aside>Ready-made Q1 cube · <a href="https://weiming74.gumroad.com/l/free-2027-q1-desk-cube">Gumroad $0+</a> or <a href="https://whop.com/foldfleet/free-2027-q1-desk-cube/">Whop $0</a></aside>
 <footer>Personal use only. No resale or redistribution.<br>Created locally. Your label stays on this device.<br><a href="OFL.txt">Lato font license</a></footer>
 </section>
 <figure><figcaption>Digital Preview <span id="size"></span></figcaption>
 <canvas aria-label="Printable cube net with January, February and March 2027 calendars"></canvas>
-<center style="margin-top:18px"><a id="store" rel="noreferrer" target="_blank">12-month dodecahedron · 3 themes · Gumroad $0.99 →</a><br><a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">Whop $0.99</a></center>
+<center style="margin-top:18px"><a id="store" rel="noreferrer" target="_blank">12-month dodecahedron · 3 themes · Gumroad $0.99 →</a><br><a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">Whop $0.99</a><a class="finder" href="./seam-finder.html#full">Open the free 27-seam finder →</a>
+<small>See all 20 joins on the 12-sided calendar in assembly order, plus 7 for the Q1 cube.</small></center>
 </figure>
 </main>
 <script src="data.js"></script><script src="cube.js"></script>
