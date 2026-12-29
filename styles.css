@@ -1328,4 +1328,4 @@ h1 {
   min-height: 36px;
   text-decoration: underline;
 }
-.video-links > a:last-child { align-self: start; }
+.video-links > a:last-child { align-self: start; grid-column: 1 / -1; }

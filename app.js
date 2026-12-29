@@ -55,9 +55,11 @@
       downloadLabel: "Download Free Carrier Deck PDF",
       previewBadge: "Mini Carrier Deck · Fold-wing Jet",
       benefits: ["US Letter or A4 · One page", "30 mm vector ruler in the PDF", "Scissors required · No glue"],
-      starterHtml: "Build a <strong>1:1000 ski-jump carrier</strong> next.",
-      starterUrl: "https://whop.com/foldfleet/ski-jump-carrier-open-beta/",
-      starterBtn: "Carrier Open Beta — $0.99 →"
+      starterHtml: "Build a <strong>1:1000 ski-jump carrier</strong> next (3 liveries · Open Beta · A4 &amp; US Letter).",
+      detailUrl: "https://weiming74.gumroad.com/l/ski-jump-carrier-v1-1",
+      starterUrl: "https://weiming74.gumroad.com/l/ski-jump-carrier-v1-1?wanted=true",
+      starterBtn: "Gumroad · $0.99 →",
+      alternateUrl: "https://whop.com/foldfleet/ski-jump-carrier-open-beta/"
     },
     schoolbus: {
       eyebrow: "Free · No sign-up · 300 DPI PDF",
@@ -79,9 +81,12 @@
       downloadLabel: "Download Free Winter Express PDF",
       previewBadge: "Winter Express · 2027",
       benefits: ["No sign-up · 300 DPI", "Color or black & white", "Ask an adult to help cut out the pieces"],
-      starterHtml: "Need a ride to the station? Fold two <strong>3D minibuses</strong> for $2.99.",
-      starterUrl: "https://whop.com/foldfleet/mb-build/",
-      starterBtn: "Get MB Build — $2.99 →"
+      starterHtml: "Want all 6 screen-free winter break kits in one pack? Grab <strong>Winter Break 6-in-1</strong> (Digital Preview · A4 &amp; US Letter) for $2.99.",
+      detailUrl: "https://weiming74.gumroad.com/l/winter-break-6in1-pack",
+      starterUrl: "https://weiming74.gumroad.com/l/winter-break-6in1-pack?wanted=true",
+      starterBtn: "Gumroad · $2.99 →",
+      alternateUrl: "https://whop.com/foldfleet/ultimate-screen-free-winter-break-printable-pack-6-in-1/",
+      alternateLabel: "Whop · $2.99"
     },
     train: {
       eyebrow: "$0 · 1:160 Scale Check + Custom Sign · No Sign-Up",
@@ -1535,7 +1540,7 @@
       els.starterStripText.insertAdjacentHTML("beforeend", ` <a class="alternate" href="${meta.detailUrl}">Details</a> `);
     }
     if (meta.alternateUrl) {
-      els.starterStripText.insertAdjacentHTML("beforeend", ` <a class="alternate" href="${meta.alternateUrl}">Whop · $0.99</a>`);
+      els.starterStripText.insertAdjacentHTML("beforeend", ` <a class="alternate" href="${meta.alternateUrl}">${meta.alternateLabel || "Whop · $0.99"}</a>`);
     }
     els.starterStripCta.href = meta.starterUrl;
     els.starterStripCta.textContent = meta.starterBtn;
@@ -1599,7 +1604,7 @@
     const carrier = config.tool === "carrier";
     document.getElementById("carrier-offers").hidden = !carrier;
     const school = config.tool === "schoolbus";
-    document.getElementById("holiday-offer").hidden = carrier || school;
+    document.getElementById("holiday-offer").hidden = carrier || school || config.tool === "winter";
     els.modal.querySelector(".modal-viral-strip").hidden = school;
     els.modalSwitchToolBtn.hidden = school;
     if (school) {
@@ -1626,10 +1631,23 @@
       return;
     }
     if (config.tool === "winter") {
+      const meta = TOOL_META.winter;
       els.modalTitle.textContent = "Winter Break Screen-Free Activity Bundle";
-      els.modalSubtitle.textContent = "Your ticket is ready! Fold a bus to the station, draw the engine or build the whole scene. Kits sold separately. Shared links include the name and destination.";
+      els.modalSubtitle.textContent = "Your free ticket is ready! Grab all 6 winter break kits in one $2.99 pack, or explore individual kits below.";
       els.modalSwitchToolBtn.textContent = "Make a matching station sign →";
-      els.modalOffers.innerHTML = OFFERS.bus + OFFERS.drawing + OFFERS.model + OFFERS.world;
+      els.modalOffers.innerHTML = `
+        <a class="modal-offer-card" href="${meta.starterUrl}" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-paid">$2.99</span>
+            <span class="offer-tag">6-in-1 Winter Break Pack</span>
+          </div>
+          <h3>Ultimate Screen-Free Winter Break Pack (6-in-1)</h3>
+          <p>All 6 printable kits in one bundle (A4 &amp; US Letter · Digital Preview).</p>
+          <span class="offer-cta">${meta.starterBtn}</span>
+        </a>
+        <a class="alternate" href="${meta.detailUrl}" target="_blank" rel="noopener noreferrer">Bundle details (Gumroad)</a>
+        <a class="alternate" href="${meta.alternateUrl}" target="_blank" rel="noopener noreferrer">Get the same 6-in-1 pack on Whop · $2.99</a>
+        ${OFFERS.bus}${OFFERS.drawing}`;
     } else if (config.tool === "train") {
       els.modalTitle.textContent = `${config.stationName} Station Sign & 1:160 Ruler Is Ready!`;
       els.modalSubtitle.innerHTML =
