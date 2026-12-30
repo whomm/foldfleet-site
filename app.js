@@ -101,9 +101,12 @@
         "Double-sided fold-and-stand custom station sign"
       ],
       starterHtml:
-        'Pair your custom station sign with our <strong>8-Step Twin Locomotive Perspective Drawing Kit</strong> — only $2.99.',
-      starterUrl: "https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/",
-      starterBtn: "Get Drawing Kit — $2.99 →"
+        'Finish free with this sheet &amp; First Stop ($0), or add the optional <strong>Draw a Twin Locomotive</strong> kit (Digital Preview · A4 &amp; US Letter · No cutting needed) for $2.99.',
+      detailUrl: "https://weiming74.gumroad.com/l/draw-a-twin-locomotive-perspective-color",
+      starterUrl: "https://weiming74.gumroad.com/l/draw-a-twin-locomotive-perspective-color?wanted=true",
+      starterBtn: "Gumroad · $2.99 →",
+      alternateUrl: "https://whop.com/foldfleet/draw-a-twin-locomotive-perspective-color/",
+      alternateLabel: "Whop · $2.99"
     }
   };
 
@@ -1604,7 +1607,7 @@
     const carrier = config.tool === "carrier";
     document.getElementById("carrier-offers").hidden = !carrier;
     const school = config.tool === "schoolbus";
-    document.getElementById("holiday-offer").hidden = carrier || school || config.tool === "winter";
+    document.getElementById("holiday-offer").hidden = carrier || school || config.tool === "winter" || config.tool === "train";
     els.modal.querySelector(".modal-viral-strip").hidden = school;
     els.modalSwitchToolBtn.hidden = school;
     if (school) {
@@ -1649,22 +1652,33 @@
         <a class="alternate" href="${meta.alternateUrl}" target="_blank" rel="noopener noreferrer">Get the same 6-in-1 pack on Whop · $2.99</a>
         ${OFFERS.bus}${OFFERS.drawing}`;
     } else if (config.tool === "train") {
+      const meta = TOOL_META.train;
       els.modalTitle.textContent = `${config.stationName} Station Sign & 1:160 Ruler Is Ready!`;
       els.modalSubtitle.innerHTML =
-        'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. Ready for a full train to stop at your new station?';
+        'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. You can complete this station activity and <strong>First Stop ($0)</strong> completely free — or add the optional <strong>Draw a Twin Locomotive ($2.99)</strong> kit below.';
       els.modalSwitchToolBtn.textContent = "Switch to Personalized Kids Bus Generator (Zero Scissors) →";
       els.modalOffers.innerHTML = `
-        ${OFFERS.bus}
-        ${OFFERS.drawing}
-        <a class="modal-offer-card" href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">
+        <a class="modal-offer-card" href="${meta.starterUrl}" target="_blank" rel="noopener noreferrer">
           <div class="offer-top">
-            <span class="tier-pill tier-free">Free · $0</span>
-            <span class="offer-tag">Complete Cab Starter</span>
+            <span class="tier-pill tier-paid">$2.99</span>
+            <span class="offer-tag">Optional Same-Series Drawing Kit</span>
           </div>
-          <h3>First Stop — Complete Train Head Pack</h3>
-          <p>Grab the free printable train cab warm-up &amp; station challenge pack on Whop ($0).</p>
-          <span class="offer-cta">Claim Free Pack ($0) →</span>
+          <h3>Draw a Twin Locomotive — Perspective &amp; Color</h3>
+          <p>8-step perspective drawing &amp; coloring sheets · No cutting needed · Digital Preview (A4 &amp; US Letter · Household use).</p>
+          <span class="offer-cta">${meta.starterBtn}</span>
         </a>
+        <a class="alternate" href="${meta.detailUrl}" target="_blank" rel="noopener noreferrer">Drawing kit details (Gumroad · $2.99)</a>
+        <a class="alternate" href="${meta.alternateUrl}" target="_blank" rel="noopener noreferrer">Same drawing kit on Whop · $2.99</a>
+        <a class="modal-offer-card" href="https://weiming74.gumroad.com/l/first-stop-free-paper-train-activity" target="_blank" rel="noopener noreferrer">
+          <div class="offer-top">
+            <span class="tier-pill tier-free">Free · $0+</span>
+            <span class="offer-tag">Free Cab Starter</span>
+          </div>
+          <h3>First Stop — Free Paper Train Activity</h3>
+          <p>Complete the 1-section blue cab, standing sign &amp; 5 mm stop challenge free on Gumroad ($0+ · Digital Preview · A4 &amp; US Letter).</p>
+          <span class="offer-cta">Get First Stop Free on Gumroad ($0+) →</span>
+        </a>
+        <a class="alternate" href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">Or join First Stop free on Whop ($0)</a>
         ${OFFERS.model}
         ${OFFERS.world}
       `;
