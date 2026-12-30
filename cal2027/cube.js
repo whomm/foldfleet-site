@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id)
 const canvas = document.createElement('canvas')
 const preview = document.querySelector('canvas')
-const store = $('store')
+const sheetFooter = '12-month dodecahedron · 3 themes · Gumroad $0.99  >'
 const productUrl = 'https://weiming74.gumroad.com/l/2027-3d-desk-calendar'
 const pt = 72 / 25.4
 const num = x => +x.toFixed(5)
@@ -101,7 +101,7 @@ function render() {
     for(let j=0;j<=length;j+=5) line(x-length/2+j,y,x-length/2+j,y-(j%10?1.5:3))
     label(length+' mm',x,y+4,3)
   }
-  label(store.textContent.slice(0,-2)+'  >',x0,h-15,3.4,accent)
+  label(sheetFooter,x0,h-15,3.4,accent)
   label('Personal use only   ·   No resale or redistribution',x0,h-10,2.5)
   $('status').textContent=name===$('name').value.trim() || !$('name').value.trim()
     ? 'Ready  ·  One page  ·  Vector PDF or 300 DPI PNG'
@@ -181,14 +181,24 @@ async function init() {
   render()
   document.querySelector('main').oninput=render
   window.addEventListener('resize',render)
+  let lastDownload
+  $('close').onclick=()=>{
+    $('next').hidden=true
+    lastDownload.focus({preventScroll:true})
+  }
   for(const ext of ['pdf','png']) {
     $(ext).disabled=false
     $(ext).onclick=async()=>{
       const a=document.createElement('a')
-      a.download='FoldFleet-Q1-2027-'+$('paper').value.replace(' ','-')+'.'+ext
+      const paper=$('paper').value
+      a.download='FoldFleet-Q1-2027-'+paper.replace(' ','-')+'.'+ext
       const blob=ext==='pdf'?pdfBlob(render()):await pngBlob()
       a.href=URL.createObjectURL(blob)
       a.click()
+      lastDownload=$(ext)
+      $('next').hidden=false
+      $('ready').textContent=`Free Q1 2027 cube ready · ${paper} ${ext.toUpperCase()}`
+      $('next').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
       setTimeout(()=>URL.revokeObjectURL(a.href),60000)
     }
   }

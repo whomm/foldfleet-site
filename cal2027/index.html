@@ -28,13 +28,28 @@ figcaption{display:flex;justify-content:space-between;margin-bottom:14px;font-si
 canvas{width:100%;max-width:450px;display:block;margin:auto;box-shadow:0 6px 16px #173a3b25}
 footer{margin-top:16px;font-size:13px}
 @media(max-width:800px){main{display:block;padding:20px;max-width:540px}figure{margin-top:20px;padding:14px}h1{font-size:38px;margin-top:16px}}
-@media print{body{background:white}section,center,figcaption{display:none}main,figure{display:block;margin:0;padding:0;max-width:none;background:white}canvas{max-width:none;box-shadow:none}}
-a.finder{display:block;padding:12px;margin-top:12px;border-radius:9px;background:#183d3e;color:white;font-weight:bold;text-align:center}
+@media print{body{background:white}section,.offer,figcaption{display:none}main,figure{display:block;margin:0;padding:0;max-width:none;background:white}canvas{max-width:none;box-shadow:none}}
+header a{color:inherit;text-decoration:none}
+header a:hover{text-decoration:underline}
+.offer{margin-top:18px;padding:18px;border-radius:15px;background:#153b3b;color:white;font-size:14px}
+.offer a{color:white}
+.offer h2{font-size:21px;line-height:1.2;margin:12px 0 5px}
+.offer p{color:#deede6;margin:6px 0}
+.offer .buy{display:block;padding:12px 6px;margin:12px 0;text-align:center;border-radius:9px;background:#ffca98;color:#182f30;font-weight:bold;text-decoration:none;font-size:16px}
+.buy:hover{background:#ffe0bf}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap}
+#close{float:right;width:36px;padding:0;margin:-8px -8px 0 0;background:transparent;font-size:24px;line-height:36px}
+#ready{display:block;color:#bde9cf;margin:0 26px 10px 0}
+@media(prefers-reduced-motion:no-preference){
+  #next:not([hidden]){animation:appear .22s ease-out}
+  @keyframes appear{from{opacity:0;transform:translateY(-6px)}}
+}
+@media screen and (max-width:420px){figcaption{display:block}#size{display:block}}
 </style>
 <style id="sheet"></style>
 <main>
 <section>
-<header><svg width="33" height="36" viewBox="0 0 32 36" aria-hidden="true"><path fill="#b44e32" d="M16 0L31 8 16 16 1 8Z"/><path fill="#193f40" d="M0 10L15 18V36L0 27Z"/><path fill="#759c91" d="M17 18L32 10V27L17 36Z"/></svg> FOLDFLEET</header>
+<header><svg width="33" height="36" viewBox="0 0 32 36" aria-hidden="true"><path fill="#b44e32" d="M16 0L31 8 16 16 1 8Z"/><path fill="#193f40" d="M0 10L15 18V36L0 27Z"/><path fill="#759c91" d="M17 18L32 10V27L17 36Z"/></svg> <a href="../">FOLDFLEET</a></header>
 <h1>2027 Desk Cube</h1>
 <p>January to March on one sheet. Cut, fold and glue a 52 mm calendar for your desk.</p>
 <label>Desk Label / Name<input id="name" maxlength="26" value="2027 Q1 DESK CUBE" autocomplete="off" spellcheck="false"></label>
@@ -46,16 +61,38 @@ a.finder{display:block;padding:12px;margin-top:12px;border-radius:9px;background
 <div class="row actions">
 <button id="pdf" disabled>Download PDF</button><button id="png" disabled>PNG · 300 DPI</button>
 </div>
+<div class="offer" id="next" hidden>
+  <button id="close" aria-label="Dismiss download details">×</button>
+  <strong id="ready" role="status"></strong>
+  <a href="./seam-finder.html">Fold your cube with the Seam Finder →</a>
+  <h2>Full-Year 2027 Dodecahedron</h2>
+  <a class="buy" href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar?wanted=true" rel="noreferrer" target="_blank">Get all 12 months · Gumroad $0.99 →</a>
+  <div class="links">
+    <a href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar">Product details</a>
+    <a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">Whop $0.99</a>
+  </div>
+</div>
 <small id="status" role="status">Preparing your sheet…</small>
 <aside>Print at 100% (actual size). Check both rulers before cutting. Fold along dashes and glue each numbered tab inside its matching edge. Ask an adult for help with scissors.<br><a href="./seam-finder.html">Match the 7 cube seams on your phone →</a><br>Seam Finder also has a free one-page checklist you can print on A4 or US Letter paper.</aside>
 <aside>Ready-made Q1 cube · <a href="https://weiming74.gumroad.com/l/free-2027-q1-desk-cube">Gumroad $0+</a> or <a href="https://whop.com/foldfleet/free-2027-q1-desk-cube/">Whop $0</a></aside>
-<footer>Personal use only. No resale or redistribution.<br>Created locally. Your label stays on this device.<br><a href="OFL.txt">Lato font license</a></footer>
+<footer>Personal, non-commercial home use only. No resale or redistribution.<br>Created locally. Your label stays on this device.<br><a href="OFL.txt">Lato font license</a><br><a href="../">All Free Tools &amp; $0.99 Kits →</a></footer>
 </section>
-<figure><figcaption>Digital Preview <span id="size"></span></figcaption>
+<figure><figcaption>Digital Preview · Unbuilt <span id="size"></span></figcaption>
 <canvas aria-label="Printable cube net with January, February and March 2027 calendars"></canvas>
-<center style="margin-top:18px"><a href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar?wanted=true" id="store" rel="noreferrer" target="_blank">12-month dodecahedron · 3 themes · Gumroad $0.99 →</a><br><a href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar">Product details</a> · <a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">Whop $0.99</a><a class="finder" href="./seam-finder.html#full">Open the free 27-seam finder →</a>
-<small>See all 20 joins on the 12-sided calendar in assembly order, plus 7 for the Q1 cube.</small></center>
+<div class="offer">
+  Free Q1 Cube · Jan–Mar · 1 sheet
+  <h2>Full-Year 2027 Dodecahedron</h2>
+  <strong>All 12 months · 2 sheets · A4 &amp; US Letter</strong>
+  <p>3 themes: Nordic Terracotta &amp; Cream, Midnight Navy &amp; Gold, Ink-Saver Line-Art</p>
+  <a class="buy" href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar?wanted=true" rel="noreferrer" target="_blank">Get all 12 months · Gumroad $0.99 →</a>
+  <div class="links">
+    <a href="https://weiming74.gumroad.com/l/2027-3d-desk-calendar">Product details</a>
+    <a href="https://whop.com/foldfleet/2027-3d-desk-calendar/">Whop $0.99</a>
+    <a href="./seam-finder.html#full">27-Seam Finder →</a>
+  </div>
+  <p>Match 20 joins on the dodecahedron and 7 on the cube with your phone.</p>
+</div>
 </figure>
 </main>
-<script src="data.js"></script><script src="cube.js?v=checkout"></script>
+<script src="data.js"></script><script src="cube.js?v=318"></script>
 </html>
