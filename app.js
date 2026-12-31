@@ -1653,32 +1653,33 @@
         ${OFFERS.bus}${OFFERS.drawing}`;
     } else if (config.tool === "train") {
       const meta = TOOL_META.train;
-      els.modalTitle.textContent = `${config.stationName} Station Sign & 1:160 Ruler Is Ready!`;
-      els.modalSubtitle.innerHTML =
-        'Print at <strong>100% / Actual Size</strong> and check the 30 mm bar. You can complete this station activity and <strong>First Stop ($0)</strong> completely free — or add the optional <strong>Draw a Twin Locomotive ($2.99)</strong> kit below.';
+      els.modalTitle.textContent = `${config.stationName} sign & ruler ready`;
+      els.modalSubtitle.innerHTML = 'Print at <strong>100%</strong> and check the 30 mm bar.';
       els.modalSwitchToolBtn.textContent = "Switch to Personalized Kids Bus Generator (Zero Scissors) →";
       els.modalOffers.innerHTML = `
-        <a class="modal-offer-card" href="${meta.starterUrl}" target="_blank" rel="noopener noreferrer">
-          <div class="offer-top">
-            <span class="tier-pill tier-paid">$2.99</span>
-            <span class="offer-tag">Optional Same-Series Drawing Kit</span>
-          </div>
-          <h3>Draw a Twin Locomotive — Perspective &amp; Color</h3>
-          <p>8-step perspective drawing &amp; coloring sheets · No cutting needed · Digital Preview (A4 &amp; US Letter · Household use).</p>
-          <span class="offer-cta">${meta.starterBtn}</span>
-        </a>
-        <a class="alternate" href="${meta.detailUrl}" target="_blank" rel="noopener noreferrer">Drawing kit details (Gumroad · $2.99)</a>
-        <a class="alternate" href="${meta.alternateUrl}" target="_blank" rel="noopener noreferrer">Same drawing kit on Whop · $2.99</a>
-        <a class="modal-offer-card" href="https://weiming74.gumroad.com/l/first-stop-free-paper-train-activity" target="_blank" rel="noopener noreferrer">
-          <div class="offer-top">
-            <span class="tier-pill tier-free">Free · $0+</span>
-            <span class="offer-tag">Free Cab Starter</span>
-          </div>
-          <h3>First Stop — Free Paper Train Activity</h3>
-          <p>Complete the 1-section blue cab, standing sign &amp; 5 mm stop challenge free on Gumroad ($0+ · Digital Preview · A4 &amp; US Letter).</p>
-          <span class="offer-cta">Get First Stop Free on Gumroad ($0+) →</span>
-        </a>
-        <a class="alternate" href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">Or join First Stop free on Whop ($0)</a>
+        <div class="train-pair">
+          <article>
+            <h3>First Stop v3 <span>Free</span></h3>
+            <img src="./assets/first-stop-v3.png" alt="One blue paper locomotive and a standing Qingchuan sign">
+            <p>Fold one locomotive and a station sign for display. Track not included.</p>
+            <div>
+              <a href="https://weiming74.gumroad.com/l/first-stop-free-paper-train-activity" target="_blank" rel="noopener noreferrer">Get free · Gumroad</a>
+              <a href="https://whop.com/foldfleet/first-stop-free-paper-train-activity/" target="_blank" rel="noopener noreferrer">Free · Whop</a>
+            </div>
+          </article>
+          <article>
+            <h3>Draw a Twin Locomotive <span>$2.99</span></h3>
+            <img src="./assets/draw-twin.png" alt="Finished twin locomotive drawing">
+            <p>Draw in perspective in 8 steps, then color. No cutting.
+              <a href="${meta.detailUrl}" target="_blank" rel="noopener noreferrer">Kit details</a>
+            </p>
+            <div>
+              <a href="${meta.starterUrl}" target="_blank" rel="noopener noreferrer">Buy · Gumroad</a>
+              <a href="${meta.alternateUrl}" target="_blank" rel="noopener noreferrer">Buy · Whop</a>
+            </div>
+          </article>
+        </div>
+        <small>Digital previews · A4 &amp; US Letter · Household use</small>
         ${OFFERS.model}
         ${OFFERS.world}
       `;
@@ -1704,6 +1705,7 @@
 
   function openUpgradeModal(config) {
     renderModalOffers(config);
+    els.modal.querySelector(".modal-dialog").scrollTop = 0;
     els.modalShareFeedback.textContent = "";
     els.modal.hidden = false;
     els.modal.setAttribute("aria-hidden", "false");
