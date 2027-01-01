@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoldFleet — Free Mini Carrier Deck, Yellow School Bus, Winter Express Ticket, Kids Bus &amp; Train Sign + 1:160 Ruler (No Sign-Up)</title>
-  <meta name="description" content="Print a custom mini carrier deck, fold-wing jet and 30 mm ruler. Free printable yellow school bus coloring and dot-to-dot PDF. Print a Winter Express ticket, gift tag and coloring card, a personalized zero-scissors kids minibus activity page or a custom paper train station sign &amp; printable 1:160 N scale ruler (30 mm calibration + 5 mm stop challenge). Free homeschool printable no signup, US Letter &amp; A4.">
+  <meta name="description" content="Print a custom mini carrier deck, fold-wing jet and 30 mm ruler. Free printable yellow school bus coloring and dot-to-dot PDF. Print a Winter Express ticket, gift tag and coloring card, a personalized zero-scissors kids minibus activity page or a custom paper train station sign &amp; printable 1:160 N scale ruler (30 mm calibration). Free homeschool printable no signup, US Letter &amp; A4.">
   <meta name="keywords" content="aircraft carrier paper model free printable, j20 y20 papercraft, last minute holiday kids printable, winter break screen free craft, free printable train ticket for kids no signup, free homeschool printable no signup, printable N scale ruler, custom paper train station sign, 1:160 scale check ruler, free personalized kids printable, zero scissors minibus craft, printable paper train, screen-free kids activity, 3D paper model, FoldFleet">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FoldFleet">
   <meta property="og:title" content="FoldFleet — Free Mini Carrier Deck, Yellow School Bus, Winter Express Ticket, Kids Bus &amp; Train Sign + 1:160 Ruler ($0 · No Sign-Up)">
-  <meta property="og:description" content="Print a custom mini carrier deck, fold-wing jet and 30 mm ruler. Instant 300 DPI printable PDFs in your browser with zero email or login: Winter Express ticket and gift tag, personalized minibus sheet or custom paper train station sign with 30 mm calibration &amp; 5 mm stop challenge ruler.">
+  <meta property="og:description" content="Print a custom mini carrier deck, fold-wing jet and 30 mm ruler. Instant 300 DPI printable PDFs in your browser with zero email or login: Winter Express ticket and gift tag, personalized minibus sheet or custom paper train station sign with 30 mm calibration ruler.">
   <meta property="og:url" content="https://whomm.github.io/foldfleet-site/">
   <meta property="og:image" content="https://whomm.github.io/foldfleet-site/assets/first-stop-v3.png">
 
@@ -25,7 +25,7 @@
   <!-- Inline SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B2330'/%3E%3Crect x='10' y='20' width='44' height='24' rx='6' fill='%23F2B738'/%3E%3Crect x='15' y='25' width='12' height='9' rx='2' fill='%23FAF7F2'/%3E%3Crect x='30' y='25' width='12' height='9' rx='2' fill='%23FAF7F2'/%3E%3Crect x='45' y='25' width='6' height='9' rx='2' fill='%23FAF7F2'/%3E%3Ccircle cx='21' cy='45' r='5' fill='%23FAF7F2' stroke='%231B2330' stroke-width='2.5'/%3E%3Ccircle cx='44' cy='45' r='5' fill='%23FAF7F2' stroke='%231B2330' stroke-width='2.5'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="./styles.css?v=10-train">
+  <link rel="stylesheet" href="./styles.css?v=12-first-stop">
 
   <script type="application/ld+json">
   {
@@ -44,7 +44,7 @@
       "Mini carrier deck with a fold-wing jet and 30 mm calibration ruler",
       "Personalized yellow school bus coloring and dot-to-dot page",
       "Free homeschool printable no signup: Personalized Kids Minibus Activity PDF (Zero Scissors)",
-      "Printable N scale ruler (1:160) with accurate 30 mm calibration check and 5 mm stop challenge gauge",
+      "Printable N scale ruler (1:160) with accurate 30 mm calibration check",
       "2027 Winter Express ticket, gift tag and coloring card",
       "Custom paper train station sign (fold-and-stand tabletop tent sign)",
       "300 DPI instant browser PDF export for US Letter and A4"
@@ -199,7 +199,7 @@
                 <span class="tab-emoji" aria-hidden="true">🚂</span>
                 <span class="tab-copy">
                   <strong>Custom Train Station Sign &amp; Ruler</strong>
-                  <small>1:160 N Scale Check &middot; 30 mm + 5 mm Gauge</small>
+                  <small>1:160 N Scale Check &middot; 30 mm check</small>
                 </span>
               </button>
               <button type="button" role="tab" id="tab-winter" class="tool-tab" aria-selected="false" aria-controls="panel-winter" data-tool="winter">
@@ -271,6 +271,7 @@
 
                 <!-- Train Station Sign & 1:160 Ruler Fields -->
                 <div id="panel-train" role="tabpanel" aria-labelledby="tab-train" hidden>
+                  <p>Up to 24 characters. Chinese needs a Chinese font on your device. Check the preview or use romanization.</p>
                   <div class="field-group">
                     <label for="station-name">Custom Train Station Name</label>
                     <input
@@ -284,6 +285,11 @@
                     >
                   </div>
 
+                  <canvas id="railway" width="1470" height="924" style="display:block;width:100%;height:auto;margin:12px 0" aria-label="Digital preview of your sign, platform and Qingchuan locomotive"></canvas>
+                  <label style="display:block;padding:12px;background:#e1f5ef;color:#102f44">
+                    <input type="checkbox" id="scene"> Print the scene instead of the sign &amp; ruler
+                  </label>
+                  <p style="margin:10px 0 16px">Here you get the sign, platform and flat track on one scene sheet. Get the <a href="#first-stop">free First Stop v3 locomotive</a> separately on Gumroad or Whop. Already have page 1? Use it again.</p>
                   <div class="field-group">
                     <label for="station-subtitle">Platform / Line Subtitle <small class="label-opt">(optional)</small></label>
                     <input
@@ -712,7 +718,7 @@
             <span class="section-kicker">Community Reward &middot; 100% Free Unlock</span>
             <h2>Share Your Build Photo &rarr; Get $2.99 Drawing Kit FREE</h2>
             <p>
-              Printed your child's personalized minibus page, folded your custom train station sign, or tested the 5 mm stop challenge? Show us your table! Every parent, teacher, or railfan who shares a real photo gets our <strong>$2.99 8-Step Perspective Drawing Kit</strong> (Digital Preview &middot; A4 &amp; US Letter &middot; household use) completely free.
+              Printed your child's personalized minibus page, folded your custom train station sign, or built a station scene? Show us your table! Every parent, teacher, or railfan who shares a real photo gets our <strong>$2.99 8-Step Perspective Drawing Kit</strong> (Digital Preview &middot; A4 &amp; US Letter &middot; household use) completely free.
             </p>
             <ol class="promo-steps">
               <li>Print &amp; color your personalized sheet or fold your custom station sign &amp; 1:160 ruler.</li>
@@ -842,6 +848,6 @@
   <!-- Print-only sheet container -->
   <div id="print-sheet-mount" class="print-only" aria-hidden="true"></div>
 
-  <script src="./app.js?v=10-train"></script>
+  <script src="./app.js?v=12-first-stop"></script>
 </body>
 </html>
