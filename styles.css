@@ -1368,3 +1368,6 @@ h1 {
   text-decoration: none;
 }
 .train-pair div a:first-child { flex: 1.4; background: #075958; color: white; }
+
+/* First Stop download */
+.modal-dialog:has(.train-pair) .modal-viral-strip { display: none; }
